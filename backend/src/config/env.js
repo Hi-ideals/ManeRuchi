@@ -1,0 +1,53 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
+
+const backendDir = fileURLToPath(new URL('../../', import.meta.url));
+const envFile = resolve(backendDir, '.env');
+// Variables already set in the environment win over the file.
+if (existsSync(envFile)) process.loadEnvFile(envFile);
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(5000),
+  // In production only Nginx, on the same server, may connect.
+  HOST: z.string().min(1).default(process.env.NODE_ENV === 'production' ? '127.0.0.1' : '::'),
+  DB_HOST: z.string().min(1).default('localhost'),
+  DB_PORT: z.coerce.number().int().positive().default(5432),
+  DB_NAME: z.string().min(1),
+  DB_USER: z.string().min(1),
+  DB_PASSWORD: z.string(),
+  JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  ACCESS_TOKEN_MINUTES: z.coerce.number().positive().default(15),
+  REFRESH_TOKEN_DAYS: z.coerce.number().positive().default(30),
+  CLIENT_ORIGINS: z
+    .string()
+    .default('http://localhost:5173')
+    .transform((value) => value.split(',').map((origin) => origin.trim()).filter(Boolean)),
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  UPLOAD_DIR: z.string().min(1).default('uploads'),
+  AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(20),
+  RAZORPAY_KEY_ID: z.string().default(''),
+  RAZORPAY_KEY_SECRET: z.string().default(''),
+  RAZORPAY_WEBHOOK_SECRET: z.string().default(''),
+  RAZORPAY_API_URL: z.url().default('https://api.razorpay.com/v1'),
+}).superRefine((values, context) => {
+  if (values.NODE_ENV !== 'production') return;
+  for (const name of ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET']) {
+    if (!values[name]) {
+      context.addIssue({ code: 'custom', path: [name], message: 'is required in production' });
+    }
+  }
+});
+
+const result = schema.safeParse(process.env);
+if (!result.success) {
+  const problems = result.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`);
+  throw new Error(`Invalid environment configuration:\n${problems.join('\n')}`);
+}
+
+export const env = Object.freeze(result.data);
+/** Absolute path. A relative UPLOAD_DIR is taken from the backend folder. */
+export const uploadDir = resolve(backendDir, env.UPLOAD_DIR);
+export const isProduction = env.NODE_ENV === 'production';

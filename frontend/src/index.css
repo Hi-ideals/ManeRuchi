@@ -1,0 +1,164 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Baloo 2 Variable', 'Mukta', sans-serif;
+  --font-sans: 'Mukta', system-ui, sans-serif;
+
+  /* All colours come from the logo. Wood and cream: the board and the page */
+  --color-wood-50: #fff9ec;
+  --color-wood-100: #f8e9cd;
+  --color-wood-200: #ebcfa3;
+  --color-wood-300: #d9ae74;
+  --color-wood-600: #8f4a26;
+  --color-wood-700: #6f2f19;
+  --color-wood-800: #4b1b11;
+  --color-wood-900: #34110a;
+  /* Gold lettering: main actions */
+  --color-gold-100: #fff0bd;
+  --color-gold-300: #ffdf57;
+  --color-gold-400: #ffcb0f;
+  --color-gold-500: #f3b000;
+  /* Clay pot: urgent or wrong */
+  --color-clay-50: #fdeee6;
+  --color-clay-500: #e2592b;
+  --color-clay-600: #b93714;
+  /* Leaves: vegetarian, delivered, done */
+  --color-leaf-50: #eef7e6;
+  --color-leaf-600: #3b8a16;
+  --color-leaf-700: #2f7012;
+
+  --color-ink: #2c140d;
+  --color-muted: #70574b;
+  --color-line: #eddfc9;
+
+  --shadow-card: 0 1px 2px rgb(75 27 17 / 0.06), 0 6px 20px -8px rgb(75 27 17 / 0.16);
+  --shadow-bar: 0 -1px 0 rgb(75 27 17 / 0.08), 0 -8px 24px -12px rgb(75 27 17 / 0.2);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-wood-50 font-sans text-base text-ink antialiased;
+    /* No browser pull-to-refresh or bounce, as in an installed app. */
+    overscroll-behavior-y: none;
+  }
+  h1, h2, h3 {
+    @apply font-display font-bold;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  button, a, label, select { touch-action: manipulation; }
+  button:not(:disabled), select { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-clay-500); outline-offset: 2px; }
+}
+
+@utility tap {
+  /* Android-style ripple, drawn from the centre while pressed. */
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, currentColor 12%, transparent 13%) center / 1000% 1000% no-repeat;
+    opacity: 0;
+    pointer-events: none;
+    transition: background-size 0.45s, opacity 0.7s;
+  }
+  &:active::after {
+    background-size: 0% 0%;
+    opacity: 0.18;
+    transition: 0s;
+  }
+}
+
+@utility scroll-row {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  &::-webkit-scrollbar { display: none; }
+  & > * { flex-shrink: 0; scroll-snap-align: start; }
+}
+
+@utility safe-top { padding-top: env(safe-area-inset-top); }
+@utility safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+/* Bottom sheet on phones, centred dialog on larger screens. */
+.sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: 88dvh;
+  margin: auto 0 0;
+  border-radius: 28px 28px 0 0;
+  background: white;
+  color: var(--color-ink);
+  transform: translateY(100%);
+  transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s, display 0.28s allow-discrete,
+    overlay 0.28s allow-discrete;
+}
+.sheet[open] { transform: none; }
+.sheet::backdrop {
+  background: rgb(36 12 6 / 0);
+  transition: background 0.28s, display 0.28s allow-discrete, overlay 0.28s allow-discrete;
+}
+.sheet[open]::backdrop { background: rgb(36 12 6 / 0.5); }
+@starting-style {
+  .sheet[open] { transform: translateY(100%); }
+  .sheet[open]::backdrop { background: rgb(36 12 6 / 0); }
+}
+@media (min-width: 768px) {
+  .sheet {
+    width: 460px;
+    margin: auto;
+    border-radius: 24px;
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  .sheet[open] { opacity: 1; }
+  @starting-style {
+    .sheet[open] { transform: translateY(16px); opacity: 0; }
+  }
+}
+
+/* Screens change like Android activities, while the navigation stays still. */
+.keep-bottom-nav { view-transition-name: bottom-nav; }
+.keep-header { view-transition-name: site-header; }
+::view-transition-old(root) { animation: screen-out 0.12s ease-in both; }
+::view-transition-new(root) { animation: screen-in 0.22s cubic-bezier(0.2, 0, 0, 1) both; }
+@keyframes screen-out { to { opacity: 0; } }
+@keyframes screen-in { from { opacity: 0; transform: translateX(28px); } }
+@media (min-width: 768px) {
+  @keyframes screen-in { from { opacity: 0; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::backdrop,
+  ::view-transition-old(*), ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Scroll and banner motion: desktop only, and only for people who have not asked for less motion. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--reveal-i, 0) * 90ms);
+  }
+  /* Out of view: hidden at once, ready to slide in from the side it will come from. */
+  [data-reveal='below'], [data-reveal='above'] { opacity: 0; transition-duration: 0s; transition-delay: 0s; }
+  [data-reveal='below'] { transform: translateY(48px); }
+  [data-reveal='above'] { transform: translateY(-48px); }
+
+  .hero-rise { animation: rise-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+  .hero-plate { animation: plate-in 1s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both, plate-float 6s 1.4s ease-in-out infinite; }
+}
+@keyframes rise-in { from { opacity: 0; transform: translateY(34px); } }
+@keyframes plate-in { from { opacity: 0; transform: translateY(30px) scale(0.92) rotate(-5deg); } }
+@keyframes plate-float { 50% { transform: translateY(-12px); } }
