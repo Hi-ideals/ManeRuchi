@@ -11,6 +11,7 @@ import { TabPage } from '../../layouts/Page.jsx';
 import { formatDay, formatPrice } from '../../utils/format.js';
 import { ORDER_STATUS } from '../../utils/orders.js';
 import { Stars } from '../../components/Stars.jsx';
+import { PushBanner } from '../../components/PushAlerts.jsx';
 
 /** Finished food: the stars given, or a nudge to give some. */
 const rateBadge = (order) => {
@@ -31,6 +32,7 @@ export function OrdersPage() {
   ];
   return (
     <TabPage title="My orders">
+      <PushBanner who="customer" className="mb-5" />
       <Link to="/bulk" viewTransition className="tap mb-5 flex items-center gap-3 rounded-3xl bg-white p-4 shadow-card">
         <span className="text-3xl" aria-hidden="true">🍱</span>
         <span className="flex-1 leading-tight"><span className="block font-display text-lg font-bold">Bulk orders</span><span className="text-sm text-muted">Your requests for many plates, and the kitchens' answers</span></span>

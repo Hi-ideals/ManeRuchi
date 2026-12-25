@@ -1,5 +1,6 @@
 import { Bell, KeyRound, LogOut } from 'lucide-react';
 import { MenuList, MenuRow } from '../../components/MenuList.jsx';
+import { PushRow } from '../../components/PushAlerts.jsx';
 import { useLogout } from '../../hooks/useLogout.js';
 import { useTitle } from '../../hooks/useTitle.js';
 import { TabPage } from '../../layouts/Page.jsx';
@@ -17,6 +18,7 @@ export function MenuPage() {
         </MenuList>
         <MenuList>
           <MenuRow to="/admin/notifications" Icon={Bell}>Notifications</MenuRow>
+          <PushRow />
           <MenuRow to="/admin/password" Icon={KeyRound}>Change password</MenuRow>
           <MenuRow Icon={LogOut} disabled={isLeaving} onClick={logOut}>Log out</MenuRow>
         </MenuList>

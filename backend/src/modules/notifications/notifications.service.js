@@ -1,6 +1,7 @@
 import { afterCommit, query } from '../../config/db.js';
 import { sendToUser } from '../../realtime.js';
 import { notFound } from '../../utils/errors.js';
+import { pushNotifications } from './push.service.js';
 
 const AS_SELLER = `(SELECT o.seller_id = notifications.user_id FROM orders o
   WHERE o.id = notifications.order_id) AS as_seller`;
@@ -31,7 +32,18 @@ export async function notify(client, userIds, { type, title, body, orderId = nul
   );
   afterCommit(client, () => {
     for (const row of rows) sendToUser(row.user_id, 'notification', toNotification(row));
+    pushNotifications(rows).catch((error) => console.error('Phone notifications failed:', error.message));
   });
+}
+
+/** One of the user's own notifications, for opening it from a phone alert. */
+export async function getNotification(userId, id) {
+  const { rows } = await query(
+    `SELECT *, ${AS_SELLER} FROM notifications WHERE id = $1 AND user_id = $2`,
+    [id, userId],
+  );
+  if (!rows[0]) throw notFound('Notification not found.');
+  return toNotification(rows[0]);
 }
 
 export async function notifyAdmins(client, message) {

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { currentToken, refreshSession } from '../api/client.js';
 import { useRefreshMine } from '../api/mine.js';
+import { usePushSync } from '../api/push.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { notificationLink } from '../utils/notifications.js';
 import { showToast } from './toast.jsx';
@@ -14,6 +15,7 @@ export function Live() {
 
   const userId = user?.id;
   const role = user?.role;
+  usePushSync(userId);
   useEffect(() => {
     if (!userId) return undefined;
     let socket;

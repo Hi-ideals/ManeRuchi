@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, refreshSession, setAccessToken, setSignedOutHandler } from '../api/client.js';
+import { dropPushDevice, forgetPushDevice } from '../api/push.js';
 import { areaOf } from '../utils/areas.js';
 import { storage } from '../utils/store.js';
 
@@ -19,6 +20,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const forget = useCallback(() => {
+    // Order news must not reach a phone that nobody is signed in on.
+    dropPushDevice();
     setAccessToken(null);
     remember(null);
     queryClient.removeQueries({ queryKey: ['mine'] });
@@ -51,6 +54,7 @@ export function AuthProvider({ children }) {
       registerPartner: start('/auth/delivery/register'),
       changePassword: start('/auth/change-password'),
       async logout() {
+        await forgetPushDevice();
         await api('/auth/logout', { method: 'POST' });
         forget();
       },

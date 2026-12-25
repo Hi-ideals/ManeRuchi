@@ -34,6 +34,10 @@ const schema = z.object({
   RAZORPAY_KEY_SECRET: z.string().default(''),
   RAZORPAY_WEBHOOK_SECRET: z.string().default(''),
   RAZORPAY_API_URL: z.url().default('https://api.razorpay.com/v1'),
+  // Phone notifications. Without keys the app still works, with the bell only.
+  VAPID_PUBLIC_KEY: z.string().default(''),
+  VAPID_PRIVATE_KEY: z.string().default(''),
+  VAPID_SUBJECT: z.string().default('mailto:admin@example.com'),
 }).superRefine((values, context) => {
   if (values.NODE_ENV !== 'production') return;
   for (const name of ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET']) {

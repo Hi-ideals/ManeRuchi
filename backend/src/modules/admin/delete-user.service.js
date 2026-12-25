@@ -50,6 +50,7 @@ async function erase(client, userId) {
     'DELETE FROM addresses WHERE user_id = $1',
     'DELETE FROM payout_accounts WHERE user_id = $1',
     'DELETE FROM notifications WHERE user_id = $1',
+    'DELETE FROM push_subscriptions WHERE user_id = $1',
     'DELETE FROM food_requests WHERE customer_id = $1',
     'DELETE FROM reviews WHERE customer_id = $1 OR seller_id = $1',
     'DELETE FROM partner_documents WHERE partner_id = $1',

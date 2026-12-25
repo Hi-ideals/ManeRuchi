@@ -4,6 +4,7 @@ import { Outlet } from 'react-router';
 import { setArea } from '../../api/delivery.js';
 import { meQuery, partnerQuery, useRefreshMine } from '../../api/mine.js';
 import { MenuList, MenuRow } from '../../components/MenuList.jsx';
+import { PushRow } from '../../components/PushAlerts.jsx';
 import { Sheet } from '../../components/Sheet.jsx';
 import { showToast } from '../../components/toast.jsx';
 import { Button, Field, FormError, LoadError, Skeleton } from '../../components/ui.jsx';
@@ -45,6 +46,7 @@ export function PartnerAccountPage() {
       <MenuList>
         <MenuRow Icon={MapPin} note={partner?.pincode} onClick={sheet.open}>My area</MenuRow>
         <MenuRow to="/delivery/notifications" Icon={Bell}>Notifications</MenuRow>
+        <PushRow />
         <MenuRow to="/delivery/help" Icon={MessageCircleQuestion}>Help</MenuRow>
         <MenuRow to="/delivery/password" Icon={KeyRound}>Change password</MenuRow>
         <MenuRow Icon={LogOut} disabled={isLeaving} onClick={logOut}>Log out</MenuRow>

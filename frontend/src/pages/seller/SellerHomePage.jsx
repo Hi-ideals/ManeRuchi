@@ -11,6 +11,7 @@ import { useTitle } from '../../hooks/useTitle.js';
 import { NotificationBell } from '../../layouts/NotificationBell.jsx';
 import { TabPage } from '../../layouts/Page.jsx';
 import { formatDay } from '../../utils/format.js';
+import { PushBanner } from '../../components/PushAlerts.jsx';
 
 const TILES = [
   ['PAID', '🔔', 'New orders'],
@@ -84,6 +85,7 @@ export function SellerHomePage() {
 
       <Button to="/seller/food/new" className="mt-5 w-full"><Plus className="size-5" aria-hidden="true" /> Add food to sell</Button>
 
+      <PushBanner who="seller" className="mt-6" />
       <BulkBanner />
       <Requests />
 

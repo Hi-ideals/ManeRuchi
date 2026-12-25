@@ -47,6 +47,8 @@ export default defineConfig(({ mode }) => {
           shortcuts: [{ name: 'Explore food', url: '/browse' }],
         },
         workbox: {
+          // Shows phone notifications and opens the right page when one is tapped.
+          importScripts: ['/push-sw.js'],
           globPatterns: ['**/*.{js,css,html,svg,webp,woff2}'],
           // Only needed for Hindi text, so the browser fetches them if it meets some.
           globIgnores: ['**/*devanagari*'],

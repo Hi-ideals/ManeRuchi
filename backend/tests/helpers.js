@@ -24,6 +24,12 @@ export const uploadDir = mkdtempSync(join(tmpdir(), 'local-food-test-'));
 process.env.UPLOAD_DIR = uploadDir;
 export const privateDir = mkdtempSync(join(tmpdir(), 'local-food-private-'));
 process.env.PRIVATE_UPLOAD_DIR = privateDir;
+// Keys of their own, so phone alerts are on in tests. Nothing is really sent: see push.test.js.
+const { default: webpush } = await import('web-push');
+const vapid = webpush.generateVAPIDKeys();
+process.env.VAPID_PUBLIC_KEY = vapid.publicKey;
+process.env.VAPID_PRIVATE_KEY = vapid.privateKey;
+process.env.VAPID_SUBJECT = 'mailto:test@example.com';
 process.on('exit', () => {
   rmSync(uploadDir, { recursive: true, force: true });
   rmSync(privateDir, { recursive: true, force: true });
@@ -34,6 +40,9 @@ const { pool } = await import('../src/config/db.js');
 const { runMigrations } = await import('../src/config/migrator.js');
 const { createApp } = await import('../src/app.js');
 const { createAccount } = await import('../src/modules/auth/auth.service.js');
+const { setPushSender } = await import('../src/modules/notifications/push.service.js');
+// Never the real push services. push.test.js puts in a sender that records instead.
+setPushSender(async () => { throw new Error('Tests never send real phone alerts.'); });
 
 export { createApp, pool, request };
 export const app = createApp();

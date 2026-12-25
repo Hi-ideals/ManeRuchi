@@ -11,6 +11,8 @@ export const homeFor = (role) => areaOf(role) || '/';
 export function destinationFor(role, next) {
   const path = safeNext(next);
   const area = areaOf(role);
+  // A tapped phone alert sorts out the right page by itself.
+  if (path?.startsWith('/notification/')) return path;
   const fits = path && (area ? path === area || path.startsWith(`${area}/`) : !/^\/(delivery|admin)(\/|$)/.test(path));
   return fits ? path : homeFor(role);
 }

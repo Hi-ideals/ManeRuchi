@@ -85,6 +85,8 @@ const router = createBrowserRouter([
     ErrorBoundary: Crash,
     HydrateFallback: () => null,
     children: [
+      // A tapped phone alert, for any kind of account.
+      { path: 'notification/:id', lazy: page(() => import('./pages/OpenNotificationPage.jsx'), 'OpenNotificationPage') },
       {
         Component: ShopOnly,
         children: [

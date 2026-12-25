@@ -8,6 +8,7 @@ import { useTitle } from '../../hooks/useTitle.js';
 import { NotificationBell } from '../../layouts/NotificationBell.jsx';
 import { TabPage } from '../../layouts/Page.jsx';
 import { formatPrice } from '../../utils/format.js';
+import { PushBanner } from '../../components/PushAlerts.jsx';
 
 const TASKS = [
   ['sellersToApprove', '👩‍🍳', 'Sellers to approve', '/admin/users?show=SELLERS_TO_APPROVE'],
@@ -36,6 +37,7 @@ function Dashboard({ counts, allTime, today, attention }) {
   const tiles = 'grid grid-cols-2 gap-3 lg:grid-cols-4';
   return (
     <div className="flex flex-col gap-8">
+      <PushBanner who="admin" />
       <section>
         <h2 className="mb-3 text-2xl">Needs your attention</h2>
         {isQuiet && <p className="rounded-3xl bg-leaf-50 p-5 text-lg text-leaf-700">✅ All good. Nothing is waiting for you.</p>}

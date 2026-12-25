@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Bell, Bike, Download, KeyRound, LogOut, MapPin, MessageCircleQuestion } from 'lucide-react';
 import { meQuery } from '../api/mine.js';
 import { MenuList, MenuRow } from '../components/MenuList.jsx';
+import { PushRow } from '../components/PushAlerts.jsx';
 import { MealPicture } from '../components/MealPicture.jsx';
 import { Button } from '../components/ui.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -62,6 +63,7 @@ function Menu() {
       <MenuList>
         {user && <MenuRow to="/account/addresses" Icon={MapPin}>My addresses</MenuRow>}
         {user && <MenuRow to="/notifications" Icon={Bell}>Notifications</MenuRow>}
+        {user && <PushRow />}
         {user && <MenuRow to="/help" Icon={MessageCircleQuestion}>Help</MenuRow>}
         {user && <MenuRow to="/account/password" Icon={KeyRound}>Change password</MenuRow>}
         {mode === 'prompt' && <MenuRow Icon={Download} onClick={install}>Install the app</MenuRow>}

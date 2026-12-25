@@ -9,6 +9,7 @@ import { useTitle } from '../../hooks/useTitle.js';
 import { NotificationBell } from '../../layouts/NotificationBell.jsx';
 import { TabPage } from '../../layouts/Page.jsx';
 import { formatDay, formatPrice } from '../../utils/format.js';
+import { PushBanner } from '../../components/PushAlerts.jsx';
 
 export function RequestsPage() {
   useTitle('Delivery requests');
@@ -23,6 +24,7 @@ export function RequestsPage() {
   });
   return (
     <TabPage title="Requests" action={<span className="md:hidden"><NotificationBell /></span>}>
+      <PushBanner who="partner" className="mb-5" />
       <ToDo />
       <Card className={`mb-5 flex items-center gap-4 ${partner.isOnline ? 'bg-leaf-50!' : ''}`}>
         <span className="text-4xl" aria-hidden="true">{partner.isOnline ? '🛵' : '😴'}</span>

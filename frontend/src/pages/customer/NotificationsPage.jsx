@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { markAllRead, markRead, notificationsQuery, useChange } from '../../api/mine.js';
 import { allOf } from '../../api/paged.js';
 import { LoadMore } from '../../components/LoadMore.jsx';
+import { PushRow } from '../../components/PushAlerts.jsx';
 import { Button, LoadError, Notice, Skeleton } from '../../components/ui.jsx';
 import { useArea, useAuth } from '../../context/AuthContext.jsx';
 import { useTitle } from '../../hooks/useTitle.js';
@@ -27,6 +28,7 @@ export function NotificationsPage() {
   };
   return (
     <Page title="Notifications" fallback={area || '/'}>
+      <div className="mb-4 overflow-hidden rounded-3xl bg-white shadow-card"><PushRow /></div>
       {query.isPending && <Skeleton className="h-60 rounded-3xl" />}
       {query.isError && !notifications.length && <LoadError error={query.error} retry={query.refetch} />}
       {query.isSuccess && !notifications.length && <Notice emoji="🔔" title="All quiet">News about your orders will appear here.</Notice>}

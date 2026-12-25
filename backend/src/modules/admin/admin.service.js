@@ -53,6 +53,8 @@ export const setAccountStatus = (userId, status) =>
     ]);
     if (status === 'BLOCKED') {
       await revokeAllSessions(client, userId);
+      // Signed out everywhere, so their phones stop getting alerts too.
+      await client.query('DELETE FROM push_subscriptions WHERE user_id = $1', [userId]);
       await client.query('UPDATE delivery_partners SET is_online = FALSE WHERE user_id = $1', [
         userId,
       ]);
