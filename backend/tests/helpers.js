@@ -43,6 +43,10 @@ const { createAccount } = await import('../src/modules/auth/auth.service.js');
 const { setPushSender } = await import('../src/modules/notifications/push.service.js');
 // Never the real push services. push.test.js puts in a sender that records instead.
 setPushSender(async () => { throw new Error('Tests never send real phone alerts.'); });
+const { setMailSender } = await import('../src/modules/email/mailer.js');
+/** Every email the app sent during this test file, newest last. Nothing reaches a mail server. */
+export const sentEmails = [];
+setMailSender(async (message) => { sentEmails.push(message); });
 
 export { createApp, pool, request };
 export const app = createApp();

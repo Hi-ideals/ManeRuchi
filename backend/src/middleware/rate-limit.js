@@ -21,3 +21,6 @@ export const createAuthLimiter = (limit = env.AUTH_RATE_LIMIT) =>
 /** Stops one address from creating accounts in bulk. */
 export const createSignupLimiter = () =>
   createLimiter(env.AUTH_RATE_LIMIT * 2, 60, { skipFailedRequests: true });
+
+/** Every request counts, so one address cannot send reset emails to many accounts. */
+export const createResetLimiter = () => createLimiter(Math.max(10, Math.round(env.AUTH_RATE_LIMIT / 2)), 60);

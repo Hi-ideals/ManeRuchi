@@ -152,6 +152,7 @@ export const changePassword = (userId, { currentPassword, newPassword }) =>
     await client.query('SELECT 1 FROM users WHERE id = $1 FOR UPDATE', [userId]);
     await verifyPassword(userId, currentPassword, client);
     await revokeAllSessions(client, userId);
+    await client.query('DELETE FROM password_resets WHERE user_id = $1', [userId]);
     const { rows: updated } = await client.query(
       'UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1 RETURNING *',
       [userId, await bcrypt.hash(newPassword, BCRYPT_ROUNDS)],

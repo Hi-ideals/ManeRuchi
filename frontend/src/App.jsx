@@ -62,6 +62,7 @@ const page = (load, name, props) => async () => {
   return { Component: () => <Page {...props} /> };
 };
 const login = () => import('./pages/LoginPage.jsx');
+const resetPages = () => import('./pages/ResetPasswordPages.jsx');
 const register = () => import('./pages/RegisterPage.jsx');
 
 const help = () => import('./pages/customer/HelpPages.jsx');
@@ -137,6 +138,8 @@ const router = createBrowserRouter([
       },
       { path: 'login', lazy: page(login, 'LoginPage') },
       { path: 'register', lazy: page(register, 'RegisterPage') },
+      { path: 'forgot-password', lazy: page(resetPages, 'ForgotPasswordPage') },
+      { path: 'reset-password', lazy: page(resetPages, 'ResetPasswordPage') },
       // Old addresses of the separate logins, kept so saved links still work.
       { path: 'delivery/login', element: <MovedTo path="/login" /> },
       { path: 'admin/login', element: <MovedTo path="/login" /> },

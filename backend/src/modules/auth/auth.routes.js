@@ -1,13 +1,16 @@
 import { Router } from 'express';
 import { authenticate } from '../../middleware/auth.js';
-import { createAuthLimiter, createSignupLimiter } from '../../middleware/rate-limit.js';
+import { createAuthLimiter, createResetLimiter, createSignupLimiter } from '../../middleware/rate-limit.js';
 import { validate } from '../../middleware/validate.js';
 import * as controller from './auth.controller.js';
+import { requestPasswordReset, resetPasswordWithToken } from './password-reset.service.js';
 import {
   changePasswordSchema,
+  forgotPasswordSchema,
   loginSchema,
   registerDeliverySchema,
   registerUserSchema,
+  resetPasswordSchema,
 } from './auth.schemas.js';
 
 export function createAuthRouter() {
@@ -15,6 +18,7 @@ export function createAuthRouter() {
   const limiter = createAuthLimiter();
   const signupLimiter = createSignupLimiter();
   const validLogin = validate({ body: loginSchema });
+  const resetLimiter = createResetLimiter();
 
   router.post(
     '/register',
@@ -45,5 +49,14 @@ export function createAuthRouter() {
     validate({ body: changePasswordSchema }),
     controller.changePassword,
   );
+  // Forgot password. The answer never says whether the email has an account.
+  router.post('/forgot-password', resetLimiter, validate({ body: forgotPasswordSchema }), async (req, res) => {
+    await requestPasswordReset(req.valid.body.email);
+    res.status(204).end();
+  });
+  router.post('/reset-password', limiter, validate({ body: resetPasswordSchema }), async (req, res) => {
+    await resetPasswordWithToken(req.valid.body.token, req.valid.body.password);
+    res.status(204).end();
+  });
   return router;
 }

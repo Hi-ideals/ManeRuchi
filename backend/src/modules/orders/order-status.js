@@ -1,4 +1,5 @@
 import { conflict } from '../../utils/errors.js';
+import { emailStatusChange } from '../email/order-emails.js';
 import { notifyStatusChange } from './order-notifications.js';
 
 const NEXT = {
@@ -43,6 +44,7 @@ export async function changeStatus(client, order, to, changedBy = null) {
   ]);
   await logChange(client, order.id, order.status, to, changedBy);
   await notifyStatusChange(client, order, to);
+  emailStatusChange(client, order, to);
 }
 
 export const returnStock = (client, order) =>

@@ -38,6 +38,16 @@ const schema = z.object({
   VAPID_PUBLIC_KEY: z.string().default(''),
   VAPID_PRIVATE_KEY: z.string().default(''),
   VAPID_SUBJECT: z.string().default('mailto:admin@example.com'),
+  // Emails. Without SMTP_HOST nothing is sent, and in development each email is printed instead.
+  SMTP_HOST: z.string().default(''),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  // true for port 465. Port 587 starts plain and switches to TLS, which is required.
+  SMTP_SECURE: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
+  SMTP_USER: z.string().default(''),
+  SMTP_PASSWORD: z.string().default(''),
+  MAIL_FROM: z.string().default('Mane Ruchi <no-reply@localhost>'),
+  // The address people open, for links in emails. Defaults to the first CLIENT_ORIGINS.
+  APP_URL: z.string().default(''),
 }).superRefine((values, context) => {
   if (values.NODE_ENV !== 'production') return;
   for (const name of ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET']) {

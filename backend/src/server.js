@@ -3,6 +3,7 @@ import { createApp } from './app.js';
 import { pool, query } from './config/db.js';
 import { env } from './config/env.js';
 import { deleteExpiredSessions } from './modules/auth/auth.service.js';
+import { processDueEmails } from './modules/email/mailer.js';
 import { expireUnpaidOrders } from './modules/orders/orders.service.js';
 import { processDueRefunds } from './modules/payments/refunds.service.js';
 import { startRealtime, stopRealtime } from './realtime.js';
@@ -18,6 +19,7 @@ server.listen(env.PORT, env.HOST, () => console.log(`API listening on port ${env
 const stopJobs = [
   repeat('Expiring unpaid orders', 30_000, expireUnpaidOrders),
   repeat('Processing refunds', 60_000, processDueRefunds),
+  repeat('Sending emails that failed before', 60_000, processDueEmails),
   repeat('Deleting expired sessions', 6 * 3_600_000, deleteExpiredSessions),
 ];
 

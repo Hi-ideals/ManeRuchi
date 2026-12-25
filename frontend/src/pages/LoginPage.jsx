@@ -37,6 +37,7 @@ export function LoginPage() {
         <FormError>{form.message}</FormError>
         <Field label="Email" type="email" autoComplete="email" {...form.field('email')} />
         <PasswordField label="Password" autoComplete="current-password" {...form.field('password')} />
+        <Link to="/forgot-password" className="-mt-2 self-end py-1 font-semibold text-wood-700 underline underline-offset-2">Forgot password?</Link>
         <Button type="submit" busy={form.busy} className="mt-2 w-full">Log in</Button>
       </form>
     </AuthLayout>

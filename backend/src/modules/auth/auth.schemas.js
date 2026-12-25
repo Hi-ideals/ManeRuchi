@@ -29,3 +29,10 @@ export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1).max(200),
   newPassword,
 });
+
+export const forgotPasswordSchema = z.object({ email });
+
+export const resetPasswordSchema = z.object({
+  token: z.string().regex(/^[\w-]{40,60}$/, 'This link is not complete. Open it again from the email.'),
+  password: newPassword,
+});
