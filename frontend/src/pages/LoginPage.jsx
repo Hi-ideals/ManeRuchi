@@ -5,50 +5,34 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useForm } from '../hooks/useForm.js';
 import { useTitle } from '../hooks/useTitle.js';
 import { AUTH_LINK, AuthLayout } from '../layouts/AuthLayout.jsx';
-import { homeFor } from '../utils/areas.js';
-import { safeNext } from '../utils/safe-next.js';
+import { destinationFor } from '../utils/areas.js';
 
-const KINDS = {
-  user: {
-    title: 'Welcome back 👋',
-    subtitle: 'Log in to order or sell food.',
-    login: 'login',
-    role: 'USER',
-    footer: (search) => <>New here? <Link className={AUTH_LINK} to={`/register${search}`} replace>Create an account</Link></>,
-  },
-  delivery: {
-    title: 'Delivery partner 🛵',
-    subtitle: 'Log in to see your deliveries.',
-    login: 'loginPartner',
-    role: 'DELIVERY',
-    footer: () => <>Want to deliver? <Link className={AUTH_LINK} to="/delivery/register" replace>Apply here</Link></>,
-  },
-  admin: {
-    title: 'Admin 🔐',
-    subtitle: 'Log in to manage the platform.',
-    login: 'loginAdmin',
-    role: 'ADMIN',
-    footer: () => null,
-  },
-};
+const WHO = [['🍛', 'Customers'], ['👩‍🍳', 'Sellers'], ['🛵', 'Delivery partners']];
 
-export function LoginPage({ kind = 'user' }) {
-  const { title, subtitle, login, role, footer } = KINDS[kind];
+/** One login for every kind of account. The account itself says where to go next. */
+export function LoginPage() {
   const auth = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   useTitle('Log in');
-  const destination = (kind === 'user' && safeNext(params.get('next'))) || homeFor(role);
+  const next = params.get('next');
   const form = useForm({ email: '', password: '' }, async (values) => {
-    await auth[login](values);
-    navigate(destination, { replace: true, viewTransition: true });
+    const user = await auth.login(values);
+    navigate(destinationFor(user.role, next), { replace: true, viewTransition: true });
   });
 
-  if (auth.user && !form.busy) {
-    return <Navigate to={auth.user.role === role ? destination : homeFor(auth.user.role)} replace />;
-  }
+  if (auth.user && !form.busy) return <Navigate to={destinationFor(auth.user.role, next)} replace />;
+  const search = params.size ? `?${params}` : '';
   return (
-    <AuthLayout title={title} subtitle={subtitle} footer={footer(params.size ? `?${params}` : '')}>
+    <AuthLayout title="Welcome back 👋" subtitle="Log in with your email and password."
+      footer={<>New here? <Link className={AUTH_LINK} to={`/register${search}`} replace>Create an account</Link></>}>
+      <ul className="-mt-1 mb-5 flex flex-wrap gap-2" aria-label="Who logs in here">
+        {WHO.map(([emoji, label]) => (
+          <li key={label} className="rounded-full bg-wood-50 px-3 py-1 text-sm font-semibold text-wood-800 ring-1 ring-wood-100">
+            <span aria-hidden="true">{emoji}</span> {label}
+          </li>
+        ))}
+      </ul>
       <form {...form.formProps} className="flex flex-col gap-4">
         <FormError>{form.message}</FormError>
         <Field label="Email" type="email" autoComplete="email" {...form.field('email')} />

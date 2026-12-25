@@ -65,7 +65,7 @@ function Menu() {
         {user && <MenuRow to="/help" Icon={MessageCircleQuestion}>Help</MenuRow>}
         {user && <MenuRow to="/account/password" Icon={KeyRound}>Change password</MenuRow>}
         {mode === 'prompt' && <MenuRow Icon={Download} onClick={install}>Install the app</MenuRow>}
-        {!user && <MenuRow to="/delivery/register" Icon={Bike}>Deliver with us</MenuRow>}
+        {!user && <MenuRow to="/register?as=delivery" Icon={Bike}>Deliver with us</MenuRow>}
         {user && <MenuRow Icon={LogOut} onClick={logOut} disabled={isLeaving}>Log out</MenuRow>}
       </MenuList>
     </div>

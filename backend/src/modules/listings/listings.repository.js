@@ -1,15 +1,18 @@
 import { listingImages } from '../../utils/image-store.js';
+import { DISH_RATING, toRating } from '../reviews/ratings.js';
 
 /** One row per listing, with its seller and its images in display order. */
 export const LISTING_SELECT = `
   SELECT l.*, s.kitchen_name, s.city,
-    (l.status = 'PUBLISHED' AND u.status = 'ACTIVE'
+    -- A bulk offer is orderable too; only its own customer is ever shown one.
+    (l.status IN ('PUBLISHED', 'BULK') AND u.status = 'ACTIVE'
       AND l.order_deadline > now() AND l.quantity_available > 0) AS is_orderable,
     COALESCE((
       SELECT json_agg(json_build_object('id', i.id, 'key', i.file_key) ORDER BY i.position)
       FROM listing_images i WHERE i.listing_id = l.id
     ), '[]') AS images,
-    (SELECT count(*)::int FROM food_requests r WHERE r.listing_id = l.id) AS want_count`;
+    (SELECT count(*)::int FROM food_requests r WHERE r.listing_id = l.id) AS want_count,
+    ${DISH_RATING('l')} AS rating`;
 
 export const LISTING_FROM = `
   FROM listings l
@@ -26,6 +29,8 @@ export const toPublicListing = (row) => ({
   offersPickup: row.offers_pickup,
   // How many customers asked for it again.
   wantCount: row.want_count,
+  // Stars from customers, for this dish across every day it was sold.
+  rating: toRating(row.rating),
   pricePaise: row.price_paise,
   quantityAvailable: row.quantity_available,
   preparationDate: row.preparation_date,

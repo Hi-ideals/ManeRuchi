@@ -25,9 +25,10 @@ export async function registerDeliveryPartner(req, res) {
   sendSession(res, await authService.registerDeliveryPartner(req.valid.body), 201);
 }
 
-export const loginAs = (role) => async (req, res) => {
-  sendSession(res, await authService.login(req.valid.body, role));
-};
+/** One login for every kind of account. The answer says the role, so the app opens the right area. */
+export async function login(req, res) {
+  sendSession(res, await authService.login(req.valid.body));
+}
 
 export async function refresh(req, res) {
   sendSession(res, await authService.refreshSession(req.cookies[COOKIE_NAME]));

@@ -2,7 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ChevronRight, Share2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { listingQuery } from '../api/queries.js';
+import { dishReviewsQuery, listingQuery } from '../api/queries.js';
+import { RatingBadge, ReviewsSection } from '../components/Stars.jsx';
+import { BulkLink } from '../components/BulkLink.jsx';
 import { FoodPhoto } from '../components/FoodCard.jsx';
 import { askedText, WantButton } from '../components/WantButton.jsx';
 import { Countdown } from '../components/Countdown.jsx';
@@ -33,7 +35,8 @@ export function FoodPage() {
 
 function Food({ listing }) {
   return (
-    <article className="pb-36 md:mx-auto md:grid md:max-w-6xl md:grid-cols-2 md:items-start md:gap-12 md:px-6 md:pb-0 md:pt-10">
+    <div className="pb-36 md:pb-16">
+    <article className="md:mx-auto md:grid md:max-w-6xl md:grid-cols-2 md:items-start md:gap-12 md:px-6 md:pt-10">
       <Gallery listing={listing} />
       <div className="relative -mt-7 rounded-t-4xl bg-wood-50 px-5 pt-6 md:mt-0 md:p-0">
         <VegMark label="Vegetarian" withLabel />
@@ -41,6 +44,12 @@ function Food({ listing }) {
           <h1 className="text-3xl md:text-5xl">{listing.title}</h1>
           <p className="font-display text-3xl font-bold leading-tight text-wood-800 md:text-4xl">{formatPrice(listing.pricePaise)}</p>
         </div>
+        {listing.rating.count > 0 && (
+          <a href="#reviews-heading" className="mt-2 inline-flex items-center gap-2 underline-offset-2 hover:underline">
+            <RatingBadge rating={listing.rating} className="text-base!" />
+            <span className="text-sm font-semibold text-wood-700">See reviews</span>
+          </a>
+        )}
         <Schedule listing={listing} />
         <Ways listing={listing} />
         <p className="mt-6 whitespace-pre-line text-lg leading-relaxed">{listing.description}</p>
@@ -53,9 +62,13 @@ function Food({ listing }) {
           </span>
           <ChevronRight className="text-muted" aria-hidden="true" />
         </Link>
+        <BulkLink sellerId={listing.seller.id} kitchenName={listing.seller.kitchenName} listing={listing} className="mt-3" />
         <OrderBar listing={listing} />
       </div>
     </article>
+    {/* Outside the grid, so the photo that stays in view on desktop never covers it. */}
+    <ReviewsSection query={dishReviewsQuery(listing.id)} className="px-5 pt-8 md:mx-auto md:max-w-6xl md:px-6 md:pt-14" />
+    </div>
   );
 }
 

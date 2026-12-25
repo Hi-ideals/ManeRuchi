@@ -6,7 +6,8 @@ import { meQuery, partnerQuery, useRefreshMine } from '../../api/mine.js';
 import { MenuList, MenuRow } from '../../components/MenuList.jsx';
 import { Sheet } from '../../components/Sheet.jsx';
 import { showToast } from '../../components/toast.jsx';
-import { Button, Field, FormError, LoadError, Notice, Skeleton } from '../../components/ui.jsx';
+import { Button, Field, FormError, LoadError, Skeleton } from '../../components/ui.jsx';
+import { ApplicationPage } from './ApplicationPage.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useForm } from '../../hooks/useForm.js';
 import { useLogout } from '../../hooks/useLogout.js';
@@ -15,16 +16,11 @@ import { useTitle } from '../../hooks/useTitle.js';
 import { TabPage } from '../../layouts/Page.jsx';
 import { VEHICLES } from '../../utils/orders.js';
 
-/** Deliveries are only for approved partners. The others see how their application is going. */
+/** Deliveries are only for approved partners. The others fill in and send the approval form. */
 export function PartnerGate() {
   const { data: partner, error, refetch } = useQuery(partnerQuery());
   if (partner?.approvalStatus === 'APPROVED') return <Outlet />;
-  if (partner?.approvalStatus === 'PENDING') {
-    return <Notice emoji="⏳" title="We got your application">Our team is checking your details. This page opens by itself when you are approved.</Notice>;
-  }
-  if (partner) {
-    return <Notice emoji="📄" title="Application not approved" action={<Button to="/delivery/help" variant="outline">Help</Button>}>{partner.rejectionReason}</Notice>;
-  }
+  if (partner) return <ApplicationPage />;
   if (error) return <LoadError error={error} retry={refetch} />;
   return <Skeleton className="m-4 h-96 rounded-3xl" />;
 }
@@ -39,7 +35,7 @@ export function PartnerAccountPage() {
   return (
     <TabPage title="Account">
       <div className="mb-5 flex items-center gap-4 rounded-3xl bg-wood-800 p-5 text-white">
-        <span className="grid size-18 shrink-0 place-items-center rounded-full bg-gold-400 text-4xl" aria-hidden="true">{partner ? VEHICLES[partner.vehicleType] : '🛵'}</span>
+        <span className="grid size-18 shrink-0 place-items-center rounded-full bg-gold-400 text-4xl" aria-hidden="true">{VEHICLES[partner?.vehicleType] ?? '🛵'}</span>
         <div className="min-w-0 leading-snug">
           <h2 className="truncate text-2xl">{user.fullName}</h2>
           <p className="truncate text-wood-100">{me ? `${me.phone} · ${me.email}` : '\u00a0'}</p>

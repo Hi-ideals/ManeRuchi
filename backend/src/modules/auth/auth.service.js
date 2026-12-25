@@ -4,7 +4,6 @@ import { afterCommit, pool, query, withTransaction } from '../../config/db.js';
 import { env } from '../../config/env.js';
 import { disconnectUser } from '../../realtime.js';
 import { AppError, forbidden, unauthorized } from '../../utils/errors.js';
-import { notifyAdmins } from '../notifications/notifications.service.js';
 import { createRefreshToken, hashRefreshToken, signAccessToken } from './tokens.js';
 
 const BCRYPT_ROUNDS = 12;
@@ -47,27 +46,45 @@ export const registerUser = (input) =>
 export const registerDeliveryPartner = (input) =>
   withTransaction(async (client) => {
     const user = await createAccount(client, input, 'DELIVERY');
-    await client.query(
-      `INSERT INTO delivery_partners (user_id, vehicle_type, vehicle_number, pincode)
-       VALUES ($1, $2, $3, $4)`,
-      [user.id, input.vehicleType, input.vehicleNumber ?? null, input.pincode],
-    );
-    await notifyAdmins(client, {
-      type: 'PARTNER_APPLIED',
-      title: 'New delivery partner',
-      body: `${user.full_name} is waiting for approval.`,
-    });
+    // Admins hear about it once the approval form is sent, not now.
+    await client.query('INSERT INTO delivery_partners (user_id) VALUES ($1)', [user.id]);
     return issueSession(client, user);
   });
 
-export async function login({ email, password }, role) {
-  const { rows } = await query('SELECT * FROM users WHERE email = $1 AND role = $2', [email, role]);
+// Every kind of account logs in through one form. After this many wrong passwords in a row the
+// account is locked for a while, so guessing from many addresses at once still gets nowhere.
+export const MAX_WRONG_PASSWORDS = 10;
+export const LOCK_MINUTES = 15;
+
+/**
+ * Logs in a customer, seller, delivery partner or admin. The role comes from the account, and
+ * the answer to a wrong email or password never says which kind of account it was.
+ */
+export async function login({ email, password }) {
+  const { rows } = await query('SELECT *, locked_until > now() AS is_locked FROM users WHERE email = $1', [email]);
   const user = rows[0];
+  if (user?.is_locked) {
+    throw new AppError(429, 'ACCOUNT_LOCKED', `Too many wrong passwords. Please try again in ${LOCK_MINUTES} minutes.`);
+  }
   const matches = await bcrypt.compare(password, user?.password_hash ?? dummyHash);
-  if (!user || !matches) throw unauthorized('Incorrect email or password.', 'INVALID_CREDENTIALS');
+  if (!user || !matches) {
+    if (user) await countWrongPassword(user.id);
+    throw unauthorized('Incorrect email or password.', 'INVALID_CREDENTIALS');
+  }
   if (user.status !== 'ACTIVE') throw forbidden('Your account is blocked.', 'ACCOUNT_BLOCKED');
+  if (user.failed_logins > 0) await query('UPDATE users SET failed_logins = 0 WHERE id = $1', [user.id]);
   return issueSession(pool, user);
 }
+
+/** One more wrong password. The last one allowed locks the account and starts the count again. */
+const countWrongPassword = (userId) =>
+  query(
+    `UPDATE users SET
+       locked_until = CASE WHEN failed_logins + 1 >= $2 THEN now() + make_interval(mins => $3) ELSE locked_until END,
+       failed_logins = CASE WHEN failed_logins + 1 >= $2 THEN 0 ELSE failed_logins + 1 END
+     WHERE id = $1`,
+    [userId, MAX_WRONG_PASSWORDS, LOCK_MINUTES],
+  );
 
 /** Swaps a refresh token for a new one. Each token works once. */
 export async function refreshSession(token) {
@@ -146,7 +163,8 @@ export const changePassword = (userId, { currentPassword, newPassword }) =>
 export const resetPassword = (email, newPassword) =>
   withTransaction(async (client) => {
     const { rows } = await client.query(
-      'UPDATE users SET password_hash = $2, updated_at = now() WHERE email = $1 RETURNING *',
+      `UPDATE users SET password_hash = $2, failed_logins = 0, locked_until = NULL, updated_at = now()
+       WHERE email = $1 RETURNING *`,
       [email, await bcrypt.hash(newPassword, BCRYPT_ROUNDS)],
     );
     if (!rows[0]) return null;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import express from 'express';
 import {
-  PASSWORD, cookieOf, get, person, pool, post, refreshWith, registerPartner,
+  PASSWORD, cookieOf, get, loginAdmin, person, pool, post, refreshWith, registerPartner,
   registerUser, request, resetDatabase,
 } from './helpers.js';
 import { errorHandler } from '../src/middleware/errors.js';
@@ -52,12 +52,19 @@ test('malformed JSON gives 400 and an unknown path gives 404', async () => {
   assert.equal((await get('/nothing')).status, 404);
 });
 
-test('login works only through the login of the same role', async () => {
-  const { input } = await registerUser();
+test('one login serves every kind of account, and says which it is', async () => {
+  const [customer, partner, admin] = [await registerUser(), await registerPartner(), await loginAdmin()];
+  for (const [who, role] of [[customer, 'USER'], [partner, 'DELIVERY'], [admin, 'ADMIN']]) {
+    const res = await post('/auth/login', { email: who.input.email, password: PASSWORD });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.data.user.role, role);
+  }
+  // The old role logins are gone, so there is one door to watch.
+  assert.equal((await post('/auth/admin/login', { email: admin.input.email, password: PASSWORD })).status, 404);
+  assert.equal((await post('/auth/delivery/login', { email: partner.input.email, password: PASSWORD })).status, 404);
+
+  const { input } = customer;
   const body = { email: input.email, password: PASSWORD };
-  assert.equal((await post('/auth/login', body)).status, 200);
-  assert.equal((await post('/auth/admin/login', body)).status, 401);
-  assert.equal((await post('/auth/delivery/login', body)).status, 401);
 
   const wrong = await post('/auth/login', { ...body, password: 'Wrong1234' });
   const unknown = await post('/auth/login', { ...body, email: 'nobody@example.com' });
@@ -122,14 +129,12 @@ test('changing the password signs out every older session', async () => {
   assert.equal((await post('/auth/login', { email: input.email, password: newPassword })).status, 200);
 });
 
-test('delivery registration needs vehicle details and leaves nothing behind on failure', async () => {
-  const missing = await post('/auth/delivery/register', person({ vehicleType: 'CAR', pincode: '560001' }));
-  assert.equal(missing.status, 400);
-  assert.equal(missing.body.error.details[0].field, 'vehicleNumber');
-
-  const { res } = await registerPartner();
+test('a delivery partner signs up as simply as anyone, and starts with an unsent form', async () => {
+  const res = await post('/auth/delivery/register', person());
   assert.equal(res.status, 201);
   assert.equal(res.body.data.user.role, 'DELIVERY');
+  const me = await get('/delivery/me', res.body.data.accessToken);
+  assert.equal(me.body.data.partner.applicationStatus, 'NOT_SUBMITTED');
 });
 
 test('failed attempts are rate limited, successful ones are not', async () => {
@@ -159,4 +164,22 @@ test('only expired sessions are deleted', async () => {
   assert.ok((await deleteExpiredSessions()) >= 1);
   const { rows } = await pool.query('SELECT user_id FROM refresh_tokens WHERE user_id = ANY($1)', [[old.id, current.id]]);
   assert.deepEqual(rows.map((row) => row.user_id), [current.id]);
+});
+
+test('ten wrong passwords lock an account for a while, and a reset unlocks it', async () => {
+  const { input } = await registerUser();
+  const tryWith = (password) => post('/auth/login', { email: input.email, password });
+  // A right password in between starts the count again.
+  for (let sent = 0; sent < 9; sent += 1) assert.equal((await tryWith('Wrong1234')).status, 401);
+  assert.equal((await tryWith(PASSWORD)).status, 200);
+  for (let sent = 0; sent < 10; sent += 1) assert.equal((await tryWith('Wrong1234')).status, 401);
+  const locked = await tryWith(PASSWORD);
+  assert.equal(locked.status, 429);
+  assert.equal(locked.body.error.code, 'ACCOUNT_LOCKED');
+
+  await pool.query("UPDATE users SET locked_until = now() - interval '1 second' WHERE email = $1", [input.email]);
+  assert.equal((await tryWith(PASSWORD)).status, 200, 'the lock ends by itself');
+  for (let sent = 0; sent < 10; sent += 1) await tryWith('Wrong1234');
+  await resetPassword(input.email, 'NewPass123');
+  assert.equal((await tryWith('NewPass123')).status, 200, 'a password reset unlocks it');
 });

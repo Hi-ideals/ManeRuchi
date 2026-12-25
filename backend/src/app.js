@@ -9,6 +9,7 @@ import { createApiLimiter } from './middleware/rate-limit.js';
 import { addressesRouter } from './modules/addresses/addresses.routes.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { bulkRouter } from './modules/bulk/bulk.routes.js';
 import { complaintsRouter } from './modules/complaints/complaints.routes.js';
 import { deliveryRouter } from './modules/delivery/delivery.routes.js';
 import { homeRouter } from './modules/home/home.routes.js';
@@ -51,6 +52,7 @@ export function createApp() {
   app.use('/api/v1/listings', listingsRouter);
   app.use('/api/v1/addresses', addressesRouter);
   app.use('/api/v1/orders', ordersRouter);
+  app.use('/api/v1/bulk-requests', bulkRouter);
   app.use('/api/v1/payouts', createPayoutsRouter());
   app.use('/api/v1/notifications', notificationsRouter);
   app.use('/api/v1/complaints', complaintsRouter);

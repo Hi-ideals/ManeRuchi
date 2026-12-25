@@ -87,7 +87,8 @@ export async function getOwnListing(sellerId, id) {
 }
 
 export async function listOwnListings(sellerId, { status, page, pageSize }) {
-  const where = 'WHERE l.seller_id = $1 AND ($2::listing_status IS NULL OR l.status = $2)';
+  // Offers made for bulk requests are not the seller's menu. They live with the requests.
+  const where = "WHERE l.seller_id = $1 AND l.status <> 'BULK' AND ($2::listing_status IS NULL OR l.status = $2)";
   const values = [sellerId, status ?? null];
   const [listings, count] = await Promise.all([
     query(

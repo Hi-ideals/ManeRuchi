@@ -1,6 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router';
-import { acceptRequest, requestsQuery, setOnline } from '../../api/delivery.js';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { ChevronRight } from 'lucide-react';
+import { Link, useNavigate } from 'react-router';
+import { acceptRequest, deliveriesQuery, requestsQuery, setOnline } from '../../api/delivery.js';
 import { partnerQuery, useChange } from '../../api/mine.js';
 import { Route } from '../../components/DeliveryParts.jsx';
 import { Card, ConfirmButton, LoadError, Notice, Skeleton, Switch } from '../../components/ui.jsx';
@@ -22,6 +23,7 @@ export function RequestsPage() {
   });
   return (
     <TabPage title="Requests" action={<span className="md:hidden"><NotificationBell /></span>}>
+      <ToDo />
       <Card className={`mb-5 flex items-center gap-4 ${partner.isOnline ? 'bg-leaf-50!' : ''}`}>
         <span className="text-4xl" aria-hidden="true">{partner.isOnline ? '🛵' : '😴'}</span>
         <div className="flex-1 leading-tight">
@@ -70,5 +72,26 @@ function Request({ request, onAccept, isBusy, disabled }) {
         Accept
       </ConfirmButton>
     </Card>
+  );
+}
+
+/**
+ * Deliveries this partner already has, accepted or given by the admin. They live in the
+ * Deliveries tab, so they are pointed out here, where the partner looks first.
+ */
+function ToDo() {
+  const { data } = useInfiniteQuery({ ...deliveriesQuery('active'), refetchInterval: 60_000 });
+  const count = data?.pages[0]?.total ?? 0;
+  if (!count) return null;
+  return (
+    <Link to="/delivery/mine" viewTransition
+      className="tap mb-5 flex items-center gap-4 rounded-3xl bg-gold-400 p-4 text-wood-900 shadow-card md:p-5">
+      <span className="text-4xl" aria-hidden="true">📦</span>
+      <span className="flex-1 leading-tight">
+        <span className="block font-display text-xl font-bold">You have {count === 1 ? '1 delivery' : `${count} deliveries`} to do</span>
+        <span className="text-wood-800">Open them in Deliveries</span>
+      </span>
+      <ChevronRight className="size-6 shrink-0" aria-hidden="true" />
+    </Link>
   );
 }

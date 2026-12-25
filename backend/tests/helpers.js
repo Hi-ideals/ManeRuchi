@@ -22,7 +22,12 @@ process.env.RAZORPAY_KEY_SECRET = 'fake-key-secret';
 process.env.RAZORPAY_WEBHOOK_SECRET = 'fake-webhook-secret';
 export const uploadDir = mkdtempSync(join(tmpdir(), 'local-food-test-'));
 process.env.UPLOAD_DIR = uploadDir;
-process.on('exit', () => rmSync(uploadDir, { recursive: true, force: true }));
+export const privateDir = mkdtempSync(join(tmpdir(), 'local-food-private-'));
+process.env.PRIVATE_UPLOAD_DIR = privateDir;
+process.on('exit', () => {
+  rmSync(uploadDir, { recursive: true, force: true });
+  rmSync(privateDir, { recursive: true, force: true });
+});
 
 const { default: request } = await import('supertest');
 const { pool } = await import('../src/config/db.js');
@@ -72,17 +77,41 @@ export async function registerUser() {
   return { input, res, token: res.body.data.accessToken, id: res.body.data.user.id };
 }
 
-export async function registerPartner(extra) {
-  const input = person({
-    vehicleType: 'SCOOTER', vehicleNumber: 'KA 01 AB 1234', pincode: '560001', ...extra,
-  });
+/**
+ * A delivery partner whose approval form is already sent, ready for an admin's answer. The form is
+ * filled straight in the database, which keeps tests fast; tests/partner-application.test.js
+ * goes through the real form and documents. `{ sent: false }` leaves the form unsent.
+ */
+export async function registerPartner({ vehicleType = 'SCOOTER', vehicleNumber = 'KA01AB1234', pincode = '560001', sent = true, ...extra } = {}) {
+  const input = person(extra);
   const res = await post('/auth/delivery/register', input);
-  return { input, res, token: res.body.data.accessToken, id: res.body.data.user.id };
+  const id = res.body.data.user.id;
+  if (sent) {
+    await pool.query(
+      `UPDATE delivery_partners SET vehicle_type = $2, vehicle_number = $3, pincode = $4, address = '12, Main Road, Bengaluru',
+         date_of_birth = '1995-05-05', licence_number = 'KA0120190001234', aadhaar_last4 = '1234', submitted_at = now()
+       WHERE user_id = $1`,
+      [id, vehicleType, vehicleType === 'BICYCLE' ? null : vehicleNumber, pincode],
+    );
+  }
+  return { input: { ...input, vehicleType, vehicleNumber, pincode }, res, token: res.body.data.accessToken, id };
 }
 
 export async function loginAdmin() {
   const input = person();
   await createAccount(pool, input, 'ADMIN');
-  const res = await post('/auth/admin/login', { email: input.email, password: PASSWORD });
+  const res = await post('/auth/login', { email: input.email, password: PASSWORD });
   return { input, token: res.body.data.accessToken, id: res.body.data.user.id };
 }
+
+/**
+ * Marks a user's seller form as approved, straight in the database, so tests can open kitchens.
+ * tests/seller-application.test.js goes through the real form and photos.
+ */
+export const approveSeller = (userId) =>
+  pool.query(
+    `INSERT INTO seller_applications (user_id, address, date_of_birth, aadhaar_last4, approval_status, submitted_at)
+     VALUES ($1, '12, Main Road, Bengaluru', '1990-01-01', '1234', 'APPROVED', now())
+     ON CONFLICT (user_id) DO UPDATE SET approval_status = 'APPROVED', submitted_at = now()`,
+    [userId],
+  );

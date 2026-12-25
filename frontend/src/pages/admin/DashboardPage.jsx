@@ -10,6 +10,7 @@ import { TabPage } from '../../layouts/Page.jsx';
 import { formatPrice } from '../../utils/format.js';
 
 const TASKS = [
+  ['sellersToApprove', '👩‍🍳', 'Sellers to approve', '/admin/users?show=SELLERS_TO_APPROVE'],
   ['partnersToApprove', '🛵', 'Delivery partners to approve', '/admin/partners?status=PENDING'],
   ['ordersWithoutPartner', '📣', 'Orders without a delivery partner', '/admin/orders?show=UNASSIGNED'],
   ['overdueOrders', '⏰', 'Orders past their delivery day', '/admin/orders?show=OVERDUE'],

@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
@@ -27,6 +27,8 @@ const schema = z.object({
     .transform((value) => value.split(',').map((origin) => origin.trim()).filter(Boolean)),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   UPLOAD_DIR: z.string().min(1).default('uploads'),
+  // Identity documents. Never served as plain files, so never inside UPLOAD_DIR.
+  PRIVATE_UPLOAD_DIR: z.string().min(1).default('private-uploads'),
   AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(20),
   RAZORPAY_KEY_ID: z.string().default(''),
   RAZORPAY_KEY_SECRET: z.string().default(''),
@@ -50,4 +52,8 @@ if (!result.success) {
 export const env = Object.freeze(result.data);
 /** Absolute path. A relative UPLOAD_DIR is taken from the backend folder. */
 export const uploadDir = resolve(backendDir, env.UPLOAD_DIR);
+export const privateUploadDir = resolve(backendDir, env.PRIVATE_UPLOAD_DIR);
+if (privateUploadDir === uploadDir || privateUploadDir.startsWith(`${uploadDir}${sep}`)) {
+  throw new Error('PRIVATE_UPLOAD_DIR must not be inside UPLOAD_DIR, which is public.');
+}
 export const isProduction = env.NODE_ENV === 'production';

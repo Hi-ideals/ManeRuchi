@@ -39,6 +39,9 @@ test('a partner can go online only after approval', async () => {
   assert.equal((await get('/delivery/me', partner.token)).body.data.partner.rejectionReason, 'Unclear details');
   assert.equal((await goOnline()).status, 403);
 
+  // A form that was not approved must be fixed and sent again before an answer can change.
+  assert.equal((await review(partner.id, { decision: 'APPROVED' })).body.error.code, 'ALREADY_REVIEWED');
+  await pool.query("UPDATE delivery_partners SET approval_status = 'PENDING', submitted_at = now() WHERE user_id = $1", [partner.id]);
   assert.equal((await review(partner.id, { decision: 'APPROVED' })).status, 200);
   const online = await goOnline();
   assert.equal(online.status, 200);
@@ -62,7 +65,7 @@ test('blocking takes effect at once and unblocking restores login', async () => 
   const partner = await registerPartner();
   await review(partner.id, { decision: 'APPROVED' });
   await patch('/delivery/availability', { isOnline: true }, partner.token);
-  const login = () => post('/auth/delivery/login', { email: partner.input.email, password: PASSWORD });
+  const login = () => post('/auth/login', { email: partner.input.email, password: PASSWORD });
 
   assert.equal((await patch(`/admin/users/${partner.id}/status`, { status: 'BLOCKED' }, admin.token)).status, 200);
   assert.equal((await get('/delivery/me', partner.token)).status, 401);

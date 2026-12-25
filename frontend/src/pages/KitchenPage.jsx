@@ -1,6 +1,8 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router';
-import { browseQuery, pastFoodQuery, sellerQuery } from '../api/queries.js';
+import { browseQuery, kitchenReviewsQuery, pastFoodQuery, sellerQuery } from '../api/queries.js';
+import { RatingBadge, ReviewsSection } from '../components/Stars.jsx';
+import { BulkLink } from '../components/BulkLink.jsx';
 import { SoldOutFood } from '../components/SoldOutFood.jsx';
 import { FoodGrid, FoodGridSkeleton } from '../components/FoodCard.jsx';
 import { Button, LoadError, Notice, Skeleton } from '../components/ui.jsx';
@@ -43,8 +45,10 @@ function Intro({ seller }) {
             <div className="flex-1">
               <h1 className="text-3xl md:text-5xl">{seller.kitchenName}</h1>
               <p className="text-wood-100">{seller.city} · Cooking since {since.format(new Date(seller.sellingSince))}</p>
+              <RatingBadge rating={seller.rating} dark className="mt-1 text-base!" />
             </div>
             {seller.description && <p className="w-full max-w-3xl text-lg leading-snug">{seller.description}</p>}
+            <BulkLink sellerId={seller.id} kitchenName={seller.kitchenName} tone="dark" className="w-full max-w-md" />
           </>
         ) : <Skeleton className="h-16 w-56 opacity-20" />}
       </div>
@@ -66,6 +70,7 @@ function Menu({ sellerId }) {
         <Button variant="outline" className="mt-5 w-full md:w-auto" busy={food.isFetchingNextPage} onClick={() => food.fetchNextPage()}>Show more</Button>
       )}
       <PastFood sellerId={sellerId} />
+      <ReviewsSection query={kitchenReviewsQuery(sellerId)} showDish className="mt-10" />
     </section>
   );
 }

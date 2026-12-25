@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { pool, post, put, registerUser } from './helpers.js';
+import { approveSeller, pool, post, put, registerUser } from './helpers.js';
 import { indiaDate } from '../src/utils/dates.js';
 
 const DAY = 86_400_000;
@@ -13,6 +13,7 @@ export const addressInput = (extra = {}) => ({
 
 export async function newSeller() {
   const seller = await registerUser();
+  await approveSeller(seller.id);
   const res = await put('/sellers/me', {
     kitchenName: 'Asha Kitchen', pickupAddress: '12, 3rd Cross, Jayanagar', city: 'Bengaluru', pincode: '560041',
   }, seller.token);

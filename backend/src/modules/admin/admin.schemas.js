@@ -11,12 +11,13 @@ export const listUsersQuery = z.object({
   role: z.enum(['USER', 'DELIVERY', 'ADMIN']).optional(),
   status: z.enum(['ACTIVE', 'BLOCKED']).optional(),
   sellersOnly: flag,
+  sellerStatus: z.enum(['PENDING', 'APPROVED', 'REJECTED']).optional(),
   ...paging,
 });
 
 export const listPartnersQuery = z.object({
   q,
-  status: z.enum(['PENDING', 'APPROVED', 'REJECTED']).optional(),
+  status: z.enum(['NOT_SUBMITTED', 'PENDING', 'APPROVED', 'REJECTED']).optional(),
   online: flag,
   ...paging,
 });
@@ -87,3 +88,9 @@ export const reportQuery = z
     (range) => (Date.parse(range.to) - Date.parse(range.from)) / 86_400_000 < MAX_REPORT_DAYS,
     { path: ['from'], message: `Choose at most ${MAX_REPORT_DAYS} days.` },
   );
+
+/** A date range for the earnings, or neither date for all time. */
+export const earningsQuery = z
+  .object({ from: date.optional(), to: date.optional() })
+  .refine((range) => Boolean(range.from) === Boolean(range.to), { path: ['to'], message: 'Choose both dates.' })
+  .refine((range) => !range.from || range.from <= range.to, { path: ['to'], message: 'Choose a later end date.' });

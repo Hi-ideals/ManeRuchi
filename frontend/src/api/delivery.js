@@ -18,3 +18,13 @@ export const setArea = (pincode) => api('/delivery/area', { method: 'PATCH', bod
 export const acceptRequest = (id) => act(id, 'accept');
 export const pickUp = (id) => act(id, 'pickup');
 export const deliver = (id, code) => act(id, 'deliver', { code });
+
+/** The approval form: details, documents, and whether it was sent and answered. */
+export const applicationQuery = () => mine(['application'], '/delivery/application', (data) => data.application);
+export const saveApplication = (details) => api('/delivery/application', { method: 'PUT', body: details });
+export function uploadDocument(kind, file) {
+  const body = new FormData();
+  body.append('image', file);
+  return api(`/delivery/application/documents/${kind}`, { method: 'PUT', body });
+}
+export const submitApplication = () => api('/delivery/application/submit', { method: 'POST' });

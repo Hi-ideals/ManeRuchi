@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Plus, Settings2 } from 'lucide-react';
 import { Link } from 'react-router';
+import { sellerBulkRequestsQuery } from '../../api/bulk.js';
 import { kitchenQuery, overviewQuery, requestsQuery } from '../../api/seller.js';
 import { FoodPhoto } from '../../components/FoodCard.jsx';
 import { askedText } from '../../components/WantButton.jsx';
@@ -16,6 +17,22 @@ const TILES = [
   ['PREPARING', '🍳', 'Cooking'],
   ['READY', '🥡', 'Ready'],
 ];
+
+/** Bulk orders waiting for an answer, so the kitchen sees them first. */
+function BulkBanner() {
+  const { data: requests } = useQuery(sellerBulkRequestsQuery());
+  const waiting = requests?.filter((request) => request.status === 'PENDING').length ?? 0;
+  return (
+    <Link to="/seller/bulk" viewTransition className={`tap mt-6 flex items-center gap-3 rounded-3xl p-4 shadow-card ${waiting ? 'bg-gold-400 text-wood-900' : 'bg-white'}`}>
+      <span className="text-3xl" aria-hidden="true">🍱</span>
+      <span className="flex-1 leading-tight">
+        <span className="block font-display text-lg font-bold">{waiting ? `${waiting} bulk order ${waiting === 1 ? 'request' : 'requests'} to answer` : 'Bulk orders'}</span>
+        <span className="text-sm opacity-80">Customers asking for many plates</span>
+      </span>
+      <ChevronRight className="size-5" aria-hidden="true" />
+    </Link>
+  );
+}
 
 /** Sold-out food that customers want again. */
 function Requests() {
@@ -67,6 +84,7 @@ export function SellerHomePage() {
 
       <Button to="/seller/food/new" className="mt-5 w-full"><Plus className="size-5" aria-hidden="true" /> Add food to sell</Button>
 
+      <BulkBanner />
       <Requests />
 
       <h2 className="mb-3 mt-8 text-2xl">What to cook</h2>

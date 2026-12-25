@@ -44,3 +44,9 @@ export const sellerQuery = (id) =>
     queryKey: ['seller', id],
     queryFn: async () => (await api(`/sellers/${encodeURIComponent(id)}`)).seller,
   });
+
+/** Customers' stars and words, for a dish (by any of its listings) or a whole kitchen. */
+export const dishReviewsQuery = (listingId) =>
+  pagedQuery(['listings', 'reviews', 'dish', listingId], `/listings/${encodeURIComponent(listingId)}/reviews`, {}, 10);
+export const kitchenReviewsQuery = (sellerId) =>
+  pagedQuery(['listings', 'reviews', 'kitchen', sellerId], `/sellers/${encodeURIComponent(sellerId)}/reviews`, {}, 10);

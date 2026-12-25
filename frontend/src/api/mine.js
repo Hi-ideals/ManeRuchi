@@ -45,6 +45,9 @@ export const quoteQuery = (body) =>
 export const placeOrder = async (key, body) =>
   (await api('/orders', { method: 'POST', body, headers: { 'Idempotency-Key': key } })).order;
 export const cancelOrder = (id) => post(`/orders/${id}/cancel`);
+/** Stars and a few words for food the customer has received. */
+export const saveReview = async (orderId, body) => (await api(`/orders/${part(orderId)}/review`, { method: 'PUT', body })).review;
+export const deleteReview = (orderId) => api(`/orders/${part(orderId)}/review`, { method: 'DELETE' });
 
 export const notificationsQuery = () => pagedQuery(['mine', 'notifications'], '/notifications');
 export const unreadQuery = () =>

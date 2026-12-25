@@ -12,6 +12,7 @@ import {
   listOrderPayments,
 } from './razorpay.js';
 import { queueRefund, refreshRefund, sendRefund } from './refunds.service.js';
+import { markOrdered } from '../bulk/bulk.service.js';
 
 async function getOwnOrder(customerId, orderId) {
   const { rows } = await query(
@@ -88,6 +89,7 @@ async function recordCapturedPayment(payment) {
     }
     await client.query('UPDATE orders SET paid_at = now() WHERE id = $1', [order.id]);
     await changeStatus(client, order, 'PAID');
+    await markOrdered(client, order.listing_id);
     // Pickup orders never reach delivery partners.
     if (order.fulfilment === 'DELIVERY') await openDelivery(client, order);
     return null;

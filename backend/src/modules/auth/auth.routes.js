@@ -23,7 +23,8 @@ export function createAuthRouter() {
     validate({ body: registerUserSchema }),
     controller.registerUser,
   );
-  router.post('/login', limiter, validLogin, controller.loginAs('USER'));
+  // Customers, sellers, delivery partners and the admin all log in here.
+  router.post('/login', limiter, validLogin, controller.login);
 
   router.post(
     '/delivery/register',
@@ -32,10 +33,7 @@ export function createAuthRouter() {
     validate({ body: registerDeliverySchema }),
     controller.registerDeliveryPartner,
   );
-  router.post('/delivery/login', limiter, validLogin, controller.loginAs('DELIVERY'));
-
   // There is no admin registration. Use "npm run admin:create" on the server.
-  router.post('/admin/login', limiter, validLogin, controller.loginAs('ADMIN'));
 
   router.post('/refresh', controller.refresh);
   router.post('/logout', controller.logout);

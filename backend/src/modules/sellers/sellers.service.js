@@ -2,6 +2,7 @@ import { query } from '../../config/db.js';
 import { notFound } from '../../utils/errors.js';
 import { listingImages } from '../../utils/image-store.js';
 import { listQuery, searchFilter } from '../../utils/list-query.js';
+import { KITCHEN_RATING, toRating } from '../reviews/ratings.js';
 
 const toOwnProfile = (row) => ({
   kitchenName: row.kitchen_name,
@@ -35,13 +36,13 @@ export async function saveProfile(userId, input) {
 export async function getPublicProfile(sellerId) {
   const { rows } = await query(
     `SELECT s.user_id AS id, s.kitchen_name AS "kitchenName", s.description, s.city,
-            s.created_at AS "sellingSince"
+            s.created_at AS "sellingSince", ${KITCHEN_RATING('s.user_id')} AS rating
      FROM seller_profiles s JOIN users u ON u.id = s.user_id
      WHERE s.user_id = $1 AND u.status = 'ACTIVE'`,
     [sellerId],
   );
   if (!rows[0]) throw notFound('Seller not found.');
-  return rows[0];
+  return { ...rows[0], rating: toRating(rows[0].rating) };
 }
 
 const ON_SALE = "l.seller_id = s.user_id AND l.status = 'PUBLISHED' AND l.order_deadline > now() AND l.quantity_available > 0";
@@ -53,7 +54,7 @@ const ON_SALE = "l.seller_id = s.user_id AND l.status = 'PUBLISHED' AND l.order_
 export async function listKitchens({ q, deliverTo, page, pageSize }) {
   const { rows, ...paging } = await listQuery({
     select: `s.user_id AS id, s.kitchen_name AS "kitchenName", s.description, s.city,
-      s.created_at AS "sellingSince",
+      s.created_at AS "sellingSince", ${KITCHEN_RATING('s.user_id')} AS rating,
       (SELECT count(*)::int FROM listings l WHERE ${ON_SALE}) AS "dishesOnSale",
       (SELECT i.file_key FROM listings l JOIN listing_images i ON i.listing_id = l.id
        WHERE l.seller_id = s.user_id AND l.status IN ('PUBLISHED', 'CLOSED')
@@ -69,7 +70,7 @@ export async function listKitchens({ q, deliverTo, page, pageSize }) {
     pageSize,
   });
   return {
-    kitchens: rows.map(({ cover_key: key, ...kitchen }) => ({ ...kitchen, coverUrl: key && listingImages.urls(key).thumbUrl })),
+    kitchens: rows.map(({ cover_key: key, rating, ...kitchen }) => ({ ...kitchen, rating: toRating(rating), coverUrl: key && listingImages.urls(key).thumbUrl })),
     ...paging,
   };
 }

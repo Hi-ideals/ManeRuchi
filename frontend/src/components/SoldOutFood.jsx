@@ -2,6 +2,8 @@ import { Link } from 'react-router';
 import { formatPrice } from '../utils/format.js';
 import { FoodPhoto } from './FoodCard.jsx';
 import { askedText, WantButton } from './WantButton.jsx';
+import { BulkButton } from './BulkLink.jsx';
+import { RatingBadge } from './Stars.jsx';
 
 /** Sold-out food with an "I want this again" button on each, so the kitchen knows what to cook again. */
 export function SoldOutFood({ listings, showKitchen = false }) {
@@ -22,8 +24,12 @@ export function SoldOutFood({ listings, showKitchen = false }) {
                 </Link>
               )}
               <p className="text-sm text-muted">{formatPrice(listing.pricePaise)}{listing.wantCount > 0 && ` · ${askedText(listing.wantCount)}`}</p>
+              <RatingBadge rating={listing.rating} />
             </div>
-            <WantButton listing={listing} className="mt-auto min-h-11! w-full text-base!" />
+            <div className="mt-auto flex flex-col gap-2">
+              <WantButton listing={listing} className="min-h-11! w-full text-base!" />
+              <BulkButton listing={listing} />
+            </div>
           </div>
         </article>
       ))}

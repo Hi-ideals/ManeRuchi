@@ -7,6 +7,7 @@ import { cancelDelivery } from '../delivery/dispatch.service.js';
 import { recordEarnings } from '../payouts/payouts.service.js';
 import { collectMissedPayments } from '../payments/payments.service.js';
 import { queueRefund, sendRefund } from '../payments/refunds.service.js';
+import { toOwnReview } from '../reviews/reviews.service.js';
 import { changeStatus, releaseUnpaidOrder, returnStock } from './order-status.js';
 
 const ORDER_SELECT = `
@@ -24,7 +25,8 @@ const ORDER_SELECT = `
      JOIN delivery_partners dp ON dp.user_id = d.partner_id
      WHERE d.order_id = o.id) AS delivery_partner,
     (SELECT d.code FROM deliveries d
-     WHERE d.order_id = o.id AND d.status IN ('OPEN', 'ACCEPTED', 'PICKED_UP')) AS delivery_code`;
+     WHERE d.order_id = o.id AND d.status IN ('OPEN', 'ACCEPTED', 'PICKED_UP')) AS delivery_code,
+    (SELECT row_to_json(rv) FROM reviews rv WHERE rv.order_id = o.id) AS review`;
 const ORDER_FROM = `
   FROM orders o
   JOIN seller_profiles s ON s.user_id = o.seller_id
@@ -58,6 +60,8 @@ const toOrder = (row) => ({
   paidAt: row.paid_at,
   cancelReason: row.cancel_reason,
   deliveryPartner: toDeliveryPartner(row),
+  // The customer's stars for this order, once they rate it.
+  review: toOwnReview(row.review) ?? null,
 });
 
 const isWaitingForPickup = (row) =>

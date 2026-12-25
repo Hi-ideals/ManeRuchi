@@ -8,9 +8,19 @@ const mine = (key, path, pick = (data) => data) =>
 const part = encodeURIComponent;
 const onListing = async (path, options) => (await api(`${ME}/listings${path}`, options)).listing;
 
-/** `{ profile, commissionBps }`. The profile is null until the kitchen is set up. */
+/** `{ profile, commissionBps, approvalStatus }`. The profile is null until the kitchen is set up. */
 export const kitchenQuery = () => mine(['kitchen'], ME);
 export const saveKitchen = (body) => api(ME, { method: 'PUT', body });
+
+/** The seller approval form: details, two photos, and whether it was sent and answered. */
+export const sellerApplicationQuery = () => mine(['application'], `${ME}/application`, (data) => data.application);
+export const saveSellerApplication = (details) => api(`${ME}/application`, { method: 'PUT', body: details });
+export function uploadSellerDocument(kind, file) {
+  const body = new FormData();
+  body.append('image', file);
+  return api(`${ME}/application/documents/${kind}`, { method: 'PUT', body });
+}
+export const submitSellerApplication = () => api(`${ME}/application/submit`, { method: 'POST' });
 /** The seller's food that customers asked for again, most wanted first. */
 export const requestsQuery = () => mine(['requests'], `${ME}/requests`, (data) => data.listings);
 export const overviewQuery = () => mine(['overview'], `${ME}/overview`);

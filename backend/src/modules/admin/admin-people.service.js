@@ -4,16 +4,21 @@ import { listingImages } from '../../utils/image-store.js';
 import { listQuery, searchFilter } from '../../utils/list-query.js';
 import { notify } from '../notifications/notifications.service.js';
 
-export async function listUsers({ q, role, status, sellersOnly, page, pageSize }) {
+const SELLER_STATUS = `CASE WHEN a.user_id IS NULL OR (a.approval_status = 'PENDING' AND a.submitted_at IS NULL)
+  THEN NULL ELSE a.approval_status::text END`;
+
+export async function listUsers({ q, role, status, sellersOnly, sellerStatus, page, pageSize }) {
   const { rows, ...paging } = await listQuery({
     select: `u.id, u.full_name AS "fullName", u.email, u.phone, u.role, u.status,
-      s.kitchen_name AS "kitchenName", s.city, u.created_at AS "createdAt"`,
-    from: 'users u LEFT JOIN seller_profiles s ON s.user_id = u.id',
+      s.kitchen_name AS "kitchenName", s.city, u.created_at AS "createdAt", u.deleted_at AS "deletedAt",
+      ${SELLER_STATUS} AS "sellerStatus"`,
+    from: 'users u LEFT JOIN seller_profiles s ON s.user_id = u.id LEFT JOIN seller_applications a ON a.user_id = u.id',
     filters: [
       searchFilter(q, ['u.full_name', 'u.email', 'u.phone', 's.kitchen_name']),
       [role, (p) => `u.role = ${p}`],
       [status, (p) => `u.status = ${p}`],
       [sellersOnly || undefined, (p) => `(s.user_id IS NOT NULL) = ${p}`],
+      [sellerStatus, (p) => `${SELLER_STATUS} = ${p}`],
     ],
     orderBy: 'u.created_at DESC, u.id',
     page,
@@ -25,13 +30,16 @@ export async function listUsers({ q, role, status, sellersOnly, page, pageSize }
 export async function getUser(id) {
   const { rows } = await query(
     `SELECT u.id, u.full_name AS "fullName", u.email, u.phone, u.role, u.status,
-       u.created_at AS "createdAt",
+       u.created_at AS "createdAt", u.deleted_at AS "deletedAt",
+       (SELECT ${SELLER_STATUS} FROM seller_applications a WHERE a.user_id = u.id) AS "sellerStatus",
        CASE WHEN s.user_id IS NOT NULL THEN json_build_object(
          'kitchenName', s.kitchen_name, 'description', s.description,
          'pickupAddress', s.pickup_address, 'city', s.city, 'pincode', s.pincode) END AS seller,
        CASE WHEN p.user_id IS NOT NULL THEN json_build_object(
          'vehicleType', p.vehicle_type, 'vehicleNumber', p.vehicle_number, 'pincode', p.pincode,
-         'approvalStatus', p.approval_status, 'isOnline', p.is_online) END AS partner,
+         'approvalStatus', p.approval_status, 'isOnline', p.is_online,
+         'applicationStatus', CASE WHEN p.approval_status = 'PENDING' AND p.submitted_at IS NULL THEN 'NOT_SUBMITTED'
+           ELSE p.approval_status::text END) END AS partner,
        (SELECT json_build_object('count', count(*), 'totalPaise', COALESCE(sum(total_paise), 0))
         FROM orders WHERE customer_id = u.id AND paid_at IS NOT NULL AND status <> 'CANCELLED'
        ) AS purchases,
@@ -58,13 +66,17 @@ export async function listPartners({ q, status, online, page, pageSize }) {
     select: `u.id, u.full_name AS "fullName", u.email, u.phone, u.status,
       p.vehicle_type AS "vehicleType", p.vehicle_number AS "vehicleNumber", p.pincode,
       p.approval_status AS "approvalStatus", p.rejection_reason AS "rejectionReason",
+      CASE WHEN p.approval_status = 'PENDING' AND p.submitted_at IS NULL THEN 'NOT_SUBMITTED'
+           ELSE p.approval_status::text END AS "applicationStatus", p.submitted_at AS "submittedAt",
       p.is_online AS "isOnline", p.created_at AS "createdAt",
       (SELECT count(*) FROM deliveries d
        WHERE d.partner_id = u.id AND d.status IN ('ACCEPTED', 'PICKED_UP')) AS "activeDeliveries"`,
     from: 'delivery_partners p JOIN users u ON u.id = p.user_id',
     filters: [
       searchFilter(q, ['u.full_name', 'u.phone', 'p.pincode']),
-      [status, (p) => `p.approval_status = ${p}`],
+      // Waiting means a sent form. A partner who has not sent one yet is "not sent".
+      [status, (p) => `(CASE WHEN p.approval_status = 'PENDING' AND p.submitted_at IS NULL THEN 'NOT_SUBMITTED'
+        ELSE p.approval_status::text END) = ${p}`],
       [online, (p) => `p.is_online = ${p}`],
     ],
     orderBy: 'p.created_at DESC, u.id',
@@ -83,7 +95,8 @@ export async function listListings({ q, status, sellerId, page, pageSize }) {
       s.kitchen_name AS "kitchenName", s.city, l.created_at AS "createdAt",
       (SELECT i.file_key FROM listing_images i
        WHERE i.listing_id = l.id ORDER BY i.position LIMIT 1) AS image_key`,
-    from: 'listings l JOIN seller_profiles s ON s.user_id = l.seller_id',
+    // Offers made for bulk requests are not on any menu, so they are left out.
+    from: "listings l JOIN seller_profiles s ON s.user_id = l.seller_id AND l.status <> 'BULK'",
     filters: [
       searchFilter(q, ['l.title', 's.kitchen_name']),
       [status, (p) => `l.status = ${p}`],

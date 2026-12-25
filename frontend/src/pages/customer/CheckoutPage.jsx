@@ -3,6 +3,7 @@ import { Plus, ShieldCheck } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { addressesQuery, placeOrder, quoteQuery } from '../../api/mine.js';
+import { bulkRequestQuery } from '../../api/bulk.js';
 import { listingQuery } from '../../api/queries.js';
 import { Address, addressEmoji } from '../../components/Address.jsx';
 import { AddressForm } from '../../components/AddressForm.jsx';
@@ -19,20 +20,24 @@ import { dayInText, formatPrice } from '../../utils/format.js';
 export function CheckoutPage() {
   useTitle('Checkout');
   const { id } = useParams();
-  const listing = useQuery(listingQuery(id));
+  // A kitchen's offer for a bulk request is private, so it comes with its request.
+  const bulkId = useSearchParams()[0].get('bulk');
+  const listing = useQuery(bulkId
+    ? { ...bulkRequestQuery(bulkId), select: (data) => data.offer }
+    : listingQuery(id));
   const addresses = useQuery(addressesQuery());
   const failed = [listing, addresses].find((query) => query.error && !query.data);
   return (
-    <Page title="Checkout" fallback={`/food/${id}`} width="max-w-5xl">
+    <Page title="Checkout" fallback={bulkId ? '/bulk' : `/food/${id}`} width="max-w-5xl">
       {failed && <LoadError error={failed.error} retry={failed.refetch} />}
       {!failed && (listing.data && addresses.data
-        ? <Checkout listing={listing.data} addresses={addresses.data} />
+        ? <Checkout listing={listing.data} addresses={addresses.data} isBulk={Boolean(bulkId)} />
         : <Skeleton className="h-96 rounded-3xl" />)}
     </Page>
   );
 }
 
-function Checkout({ listing, addresses }) {
+function Checkout({ listing, addresses, isBulk }) {
   const [params, setParams] = useSearchParams();
   const sheet = useSheet('address');
   const { pay, busy: paying } = usePay();
@@ -49,7 +54,11 @@ function Checkout({ listing, addresses }) {
   const quantity = Math.min(most, Math.max(1, Math.trunc(Number(params.get('quantity'))) || 1));
   const setQuantity = (next) => {
     setProblem('');
-    setParams({ quantity: next }, { replace: true, preventScrollReset: true });
+    setParams((current) => {
+      const changed = new URLSearchParams(current);
+      changed.set('quantity', next);
+      return changed;
+    }, { replace: true, preventScrollReset: true });
   };
   const quote = useQuery(quoteQuery({
     listingId: listing.id, quantity, fulfilment, ...(!isPickup && address && { addressId: address.id }),
@@ -98,7 +107,9 @@ function Checkout({ listing, addresses }) {
             <p className="truncate text-muted">{listing.seller.kitchenName}</p>
             <div className="mt-2 flex items-center justify-between gap-2">
               <span className="font-semibold">{formatPrice(listing.pricePaise)} each</span>
-              <QuantityPicker value={quantity} max={most} onChange={setQuantity} />
+              {isBulk
+                ? <span className="rounded-xl bg-gold-100 px-3 py-1 font-semibold">🍱 {quantity} plates</span>
+                : <QuantityPicker value={quantity} max={most} onChange={setQuantity} />}
             </div>
           </div>
         </Card>

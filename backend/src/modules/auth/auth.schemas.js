@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { phone, pincode } from '../../utils/schemas.js';
+import { phone } from '../../utils/schemas.js';
 
 const email = z.string().trim().toLowerCase().max(254).pipe(z.email('Enter a valid email.'));
 
@@ -17,20 +17,8 @@ export const registerUserSchema = z.object({
   password: newPassword,
 });
 
-export const registerDeliverySchema = registerUserSchema
-  .extend({
-    vehicleType: z.enum(['BICYCLE', 'SCOOTER', 'MOTORCYCLE', 'CAR']),
-    vehicleNumber: z
-      .string()
-      .transform((value) => value.replace(/[\s-]/g, '').toUpperCase())
-      .pipe(z.string().regex(/^[A-Z0-9]{5,12}$/, 'Enter a valid vehicle number.'))
-      .optional(),
-    pincode,
-  })
-  .refine((data) => data.vehicleType === 'BICYCLE' || data.vehicleNumber, {
-    path: ['vehicleNumber'],
-    message: 'Enter the vehicle number.',
-  });
+/** As simple as any account. The vehicle and documents come later, in the approval form. */
+export const registerDeliverySchema = registerUserSchema;
 
 export const loginSchema = z.object({
   email,

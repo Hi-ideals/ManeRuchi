@@ -48,9 +48,7 @@ export function AuthProvider({ children }) {
       user,
       login: start('/auth/login'),
       register: start('/auth/register'),
-      loginPartner: start('/auth/delivery/login'),
       registerPartner: start('/auth/delivery/register'),
-      loginAdmin: start('/auth/admin/login'),
       changePassword: start('/auth/change-password'),
       async logout() {
         await api('/auth/logout', { method: 'POST' });

@@ -5,6 +5,7 @@ import { browseListings, getPublicListing } from './browse.service.js';
 import { browseQuery, soldOutQuery } from './listings.schemas.js';
 import * as requests from './food-requests.service.js';
 import { authenticate, requireRole } from '../../middleware/auth.js';
+import { dishReviews } from '../reviews/reviews.routes.js';
 
 /** Public pages. Sellers manage their food under /sellers/me/listings. */
 export const listingsRouter = Router();
@@ -26,6 +27,8 @@ listingsRouter.get('/', validate({ query: browseQuery }), async (req, res) => {
 listingsRouter.get('/:id', validate({ params: idParams }), async (req, res) => {
   res.json({ data: { listing: await getPublicListing(req.valid.params.id) } });
 });
+
+listingsRouter.get('/:id/reviews', ...dishReviews);
 
 const asking = [authenticate, requireRole('USER'), validate({ params: idParams })];
 listingsRouter.put('/:id/request', ...asking, async (req, res) => {

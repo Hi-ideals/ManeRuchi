@@ -23,7 +23,8 @@ let onSignedOut = () => {};
 export const setAccessToken = (token) => { accessToken = token; };
 export const setSignedOutHandler = (handler) => { onSignedOut = handler; };
 
-async function send(path, { method = 'GET', body, headers } = {}) {
+/** `as: 'blob'` returns a file, such as a private document, instead of JSON. */
+async function send(path, { method = 'GET', body, headers, as } = {}) {
   // The browser writes the header for an upload itself, with its boundary.
   const isUpload = body instanceof FormData;
   let response;
@@ -41,6 +42,7 @@ async function send(path, { method = 'GET', body, headers } = {}) {
     throw new ApiError(0, { code: 'OFFLINE', message: 'You seem to be offline. Check your connection.' });
   }
   if (response.status === 204) return null;
+  if (response.ok && as === 'blob') return response.blob();
   const payload = await response.json().catch(() => null);
   if (!response.ok) throw new ApiError(response.status, payload?.error);
   return payload.data;

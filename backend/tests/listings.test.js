@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import sharp from 'sharp';
 import {
-  app, del, get, loginAdmin, patch, pool, post, put, registerPartner, registerUser, request,
+  app, approveSeller, del, get, loginAdmin, patch, pool, post, put, registerPartner, registerUser, request,
   resetDatabase, uploadDir,
 } from './helpers.js';
 import { indiaDate } from '../src/utils/dates.js';
@@ -47,6 +47,7 @@ const upload = (seller, id, buffer) =>
 
 async function newSeller(extra) {
   const seller = await registerUser();
+  await approveSeller(seller.id);
   assert.equal((await put('/sellers/me', profile(extra), seller.token)).status, 200);
   return seller;
 }
@@ -75,7 +76,12 @@ after(() => pool.end());
 
 test('seller mode starts with a profile, and only users have it', async () => {
   const user = await registerUser();
-  assert.equal((await get('/sellers/me', user.token)).body.data.profile, null);
+  const me = (await get('/sellers/me', user.token)).body.data;
+  assert.deepEqual([me.profile, me.approvalStatus], [null, 'NOT_SUBMITTED']);
+  // Nothing sells before the admin approves the seller form.
+  assert.equal((await put('/sellers/me', profile(), user.token)).body.error.code, 'SELLER_NOT_APPROVED');
+  assert.equal((await post(BASE, food(), user.token)).body.error.code, 'SELLER_NOT_APPROVED');
+  await approveSeller(user.id);
   const early = await post(BASE, food(), user.token);
   assert.equal(early.body.error.code, 'SELLER_PROFILE_REQUIRED');
 
@@ -95,7 +101,7 @@ test('the public seller page hides private details', async () => {
   assert.equal(res.status, 200);
   assert.deepEqual(
     Object.keys(res.body.data.seller).sort(),
-    ['city', 'description', 'id', 'kitchenName', 'sellingSince'],
+    ['city', 'description', 'id', 'kitchenName', 'rating', 'sellingSince'],
   );
 });
 

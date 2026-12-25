@@ -26,7 +26,8 @@ export async function getDashboard() {
            WHERE ${IS_SALE} AND ${indiaDay('o.paid_at')} = ${indiaDay('now()')}`),
   ]);
   const { rows: attention } = await query(`SELECT
-    (SELECT count(*) FROM delivery_partners WHERE approval_status = 'PENDING') AS "partnersToApprove",
+    (SELECT count(*) FROM delivery_partners WHERE approval_status = 'PENDING' AND submitted_at IS NOT NULL) AS "partnersToApprove",
+    (SELECT count(*) FROM seller_applications WHERE approval_status = 'PENDING' AND submitted_at IS NOT NULL) AS "sellersToApprove",
     (SELECT count(*) FROM deliveries WHERE status = 'OPEN') AS "ordersWithoutPartner",
     (SELECT count(*) FROM orders WHERE delivery_date < ${indiaDay('now()')}
        AND status IN ('PAID', 'PREPARING', 'READY', 'OUT_FOR_DELIVERY')) AS "overdueOrders",

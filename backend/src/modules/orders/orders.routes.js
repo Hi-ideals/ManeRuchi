@@ -15,6 +15,7 @@ import {
 } from './orders.schemas.js';
 import * as service from './orders.service.js';
 import { placeOrder, quoteOrder } from './place-order.service.js';
+import { addOrderReviewRoutes } from '../reviews/reviews.routes.js';
 
 const validId = validate({ params: idParams });
 
@@ -62,6 +63,8 @@ ordersRouter.post(
     res.json({ data: { order: await service.getCustomerOrder(req.user.id, params.id) } });
   },
 );
+
+addOrderReviewRoutes(ordersRouter);
 
 /** Mounted under /sellers/me/orders, which already requires a logged-in USER. */
 export const sellerOrdersRouter = Router();

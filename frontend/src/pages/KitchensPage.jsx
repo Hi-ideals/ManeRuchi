@@ -1,5 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
+import { RatingBadge } from '../components/Stars.jsx';
 import { Link } from 'react-router';
 import { allOf } from '../api/paged.js';
 import { kitchensQuery } from '../api/queries.js';
@@ -47,7 +48,7 @@ function KitchenCard({ kitchen }) {
         : <span className="grid size-22 shrink-0 place-items-center rounded-2xl bg-gold-100 text-4xl" aria-hidden="true">🧑‍🍳</span>}
       <div className="min-w-0 flex-1">
         <h2 className="truncate text-xl leading-tight">{kitchen.kitchenName}</h2>
-        <p className="text-sm text-muted">{kitchen.city}</p>
+        <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted">{kitchen.city}<RatingBadge rating={kitchen.rating} /></p>
         {kitchen.description && <p className="mt-0.5 line-clamp-1 text-sm">{kitchen.description}</p>}
         <div className="mt-1.5">
           {onSale > 0

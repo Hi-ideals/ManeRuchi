@@ -226,3 +226,14 @@ test('changing the password ends live connections', async () => {
   await post('/auth/change-password', { currentPassword: PASSWORD, newPassword: 'Changed456' }, partner.token);
   await until(() => !live.socket.connected, 'old socket closes');
 });
+
+test('a delivery whose day has passed is no longer offered, and the admin sees it as late', async () => {
+  const partner = await newPartner();
+  const id = await paidOrder();
+  assert.ok((await requestIds(partner)).includes(id));
+  await pool.query("UPDATE orders SET delivery_date = delivery_date - 3, preparation_date = preparation_date - 3 WHERE id = $1", [id]);
+  assert.ok(!(await requestIds(partner)).includes(id), 'yesterday is not a request any more');
+  assert.equal(code(await post(`/delivery/orders/${id}/accept`, {}, partner.token)), 'DELIVERY_DAY_PASSED');
+  const late = (await get('/admin/orders?overdue=true&pageSize=100', admin.token)).body.data.orders;
+  assert.ok(late.some((item) => item.id === id), 'the admin has it in the late list');
+});

@@ -95,14 +95,17 @@ export async function cancelDelivery(client, orderId) {
   announceClosed(client, orderId);
 }
 
-/** Open requests this partner may accept. Empty while the partner is offline. */
+/**
+ * Open requests this partner may accept: for today or a later day. Empty while the partner is
+ * offline. A delivery whose day has passed without a partner is late, and the admin handles it.
+ */
 export async function listRequests(partnerId) {
   const { rows } = await query(
     `${DELIVERY_SELECT}
      JOIN delivery_partners p ON p.user_id = $1
-     WHERE d.status = 'OPEN' AND p.is_online AND ${SAME_AREA}
+     WHERE d.status = 'OPEN' AND p.is_online AND ${SAME_AREA} AND o.delivery_date >= $2
      ORDER BY o.delivery_date, o.paid_at LIMIT 100`,
-    [partnerId],
+    [partnerId, indiaDate()],
   );
   return rows.map(toRequest);
 }
@@ -158,6 +161,9 @@ export async function acceptRequest(partnerId, orderId) {
     if (delivery.partner_id === partnerId && delivery.status !== 'CANCELLED') return;
     if (delivery.status !== 'OPEN') {
       throw conflict('This delivery is no longer available.', 'DELIVERY_TAKEN');
+    }
+    if (order.delivery_date < indiaDate()) {
+      throw conflict('The day for this delivery has passed. The admin will take care of it.', 'DELIVERY_DAY_PASSED');
     }
 
     const { rows } = await client.query(

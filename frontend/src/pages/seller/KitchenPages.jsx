@@ -7,11 +7,14 @@ import { Button, Field, FormError, LoadError, Skeleton } from '../../components/
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useForm } from '../../hooks/useForm.js';
 import { useTitle } from '../../hooks/useTitle.js';
+import { SellerApplicationPage } from './SellerApplicationPage.jsx';
 import { Page, TabPage } from '../../layouts/Page.jsx';
 
-/** Every seller page waits here until the kitchen is set up. */
+/** Every seller page waits here until the seller is approved and the kitchen is set up. */
 export function KitchenGate() {
   const { data, error, refetch } = useQuery(kitchenQuery());
+  // Selling starts with the approval form; the kitchen opens once an admin approves it.
+  if (data && data.approvalStatus !== 'APPROVED') return <SellerApplicationPage />;
   if (data?.profile) return <Outlet />;
   if (data) return <OpenKitchen commissionBps={data.commissionBps} />;
   if (error) return <LoadError error={error} retry={refetch} />;

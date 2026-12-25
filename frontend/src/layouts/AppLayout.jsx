@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useIsMobile } from '../hooks/device.js';
 import { firstName } from '../utils/format.js';
 import { BackToTop } from '../components/BackToTop.jsx';
+import { InstallPopup } from '../components/InstallPopup.jsx';
 import { BottomTabs } from './BottomTabs.jsx';
 import { Logo } from './Logo.jsx';
 import { NotificationBell } from './NotificationBell.jsx';
@@ -60,6 +61,7 @@ export function AppLayout() {
       {!isMobile && <SiteHeader />}
       <main className="min-w-0 flex-1"><Outlet /></main>
       <BackToTop />
+      <InstallPopup />
       {!isMobile && mode !== 'delivery' && <SiteFooter />}
       {hasModeButton && <ModeButton />}
       {hasTabs && <BottomTabs tabs={MODES[mode].tabs} />}
@@ -186,9 +188,7 @@ function SiteFooter() {
         <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-2 font-medium">
           <Link className="py-2 hover:text-white" to="/browse">Explore food</Link>
           <Link className="py-2 hover:text-white" to="/kitchens">Kitchens</Link>
-          {!user && <Link className="py-2 hover:text-white" to="/delivery/register">Deliver with us</Link>}
-          {!user && <Link className="py-2 hover:text-white" to="/delivery/login">Delivery partner login</Link>}
-          {!user && <Link className="py-2 hover:text-white" to="/admin/login">Admin login</Link>}
+          {!user && <Link className="py-2 hover:text-white" to="/register?as=delivery">Deliver with us</Link>}
         </nav>
       </div>
     </footer>

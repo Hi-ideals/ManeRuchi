@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useParams } from 'react-router';
 import { cancelOrder, orderQuery, useChange } from '../../api/mine.js';
+import { ReviewCard } from '../../components/ReviewCard.jsx';
 import { Address } from '../../components/Address.jsx';
 import { FoodPhoto } from '../../components/FoodCard.jsx';
 import { HelpButton } from '../../components/HelpButton.jsx';
@@ -33,6 +34,7 @@ function Order({ order }) {
     <div className="flex flex-col gap-5 md:grid md:grid-cols-[1fr_380px] md:items-start md:gap-8">
       <div className="flex flex-col gap-5">
         <Headline order={order} />
+        {order.status === 'DELIVERED' && <ReviewCard order={order} />}
         {order.status === 'PENDING_PAYMENT' && <PayCard order={order} />}
         {order.deliveryCode && <CodeCard code={order.deliveryCode} pickup={isPickup(order)} />}
         {order.pickup && <PickupCard kitchenName={order.seller.kitchenName} place={order.pickup} />}

@@ -22,13 +22,19 @@ function Root() {
   );
 }
 
-const LOGIN = { USER: '/login', DELIVERY: '/delivery/login', ADMIN: '/admin/login' };
+/** Sends an old address to the page that replaced it, keeping its `?next=` and the like. */
+function MovedTo({ path, add = {} }) {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  for (const [key, value] of Object.entries(add)) params.set(key, value);
+  return <Navigate to={`${path}${params.size ? `?${params}` : ''}`} replace />;
+}
 
 /** Hides pages the user cannot use. The backend checks every request itself. */
 function RequireRole({ role }) {
   const { user } = useAuth();
   const { pathname, search } = useLocation();
-  if (!user) return <Navigate to={`${LOGIN[role]}?next=${encodeURIComponent(pathname + search)}`} replace />;
+  if (!user) return <Navigate to={`/login?next=${encodeURIComponent(pathname + search)}`} replace />;
   return user.role === role ? <Outlet /> : <Navigate to={homeFor(user.role)} replace />;
 }
 
@@ -96,6 +102,8 @@ const router = createBrowserRouter([
                 children: [
                   { path: 'account/password', handle: full, lazy: page(password, 'PasswordPage') },
                   { path: 'account/addresses', handle: full, lazy: page(() => import('./pages/customer/AddressesPage.jsx'), 'AddressesPage') },
+                  { path: 'bulk', handle: full, lazy: page(() => import('./pages/customer/BulkPages.jsx'), 'MyBulkRequestsPage') },
+                  { path: 'bulk/new', handle: full, lazy: page(() => import('./pages/customer/BulkPages.jsx'), 'BulkRequestPage') },
                   { path: 'checkout/:id', handle: full, lazy: page(() => import('./pages/customer/CheckoutPage.jsx'), 'CheckoutPage') },
                   { path: 'orders', lazy: page(() => import('./pages/customer/OrdersPage.jsx'), 'OrdersPage') },
                   { path: 'orders/:id', handle: full, lazy: page(() => import('./pages/customer/OrderPage.jsx'), 'OrderPage') },
@@ -111,6 +119,7 @@ const router = createBrowserRouter([
                       { path: 'food', lazy: page(() => import('./pages/seller/SellerFoodPage.jsx'), 'SellerFoodPage') },
                       { path: 'food/new', handle: full, lazy: page(foodForm, 'NewFoodPage') },
                       { path: 'food/:id', handle: full, lazy: page(foodForm, 'EditFoodPage') },
+                      { path: 'bulk', handle: full, lazy: page(() => import('./pages/seller/SellerBulkPage.jsx'), 'SellerBulkPage') },
                       { path: 'orders', lazy: page(sellerOrders, 'SellerOrdersPage') },
                       { path: 'orders/:id', handle: full, lazy: page(sellerOrders, 'SellerOrderPage') },
                       { path: 'earnings', lazy: page(earnings, 'EarningsPage') },
@@ -126,9 +135,10 @@ const router = createBrowserRouter([
       },
       { path: 'login', lazy: page(login, 'LoginPage') },
       { path: 'register', lazy: page(register, 'RegisterPage') },
-      { path: 'delivery/login', lazy: page(login, 'LoginPage', { kind: 'delivery' }) },
-      { path: 'delivery/register', lazy: page(register, 'PartnerRegisterPage') },
-      { path: 'admin/login', lazy: page(login, 'LoginPage', { kind: 'admin' }) },
+      // Old addresses of the separate logins, kept so saved links still work.
+      { path: 'delivery/login', element: <MovedTo path="/login" /> },
+      { path: 'admin/login', element: <MovedTo path="/login" /> },
+      { path: 'delivery/register', element: <MovedTo path="/register" add={{ as: 'delivery' }} /> },
       {
         element: <RequireRole role="DELIVERY" />,
         children: [
@@ -175,6 +185,8 @@ const router = createBrowserRouter([
               { path: 'refunds', lazy: page(adminMoney, 'RefundsPage') },
               { path: 'complaints', lazy: page(adminHelp, 'ComplaintsPage') },
               { path: 'complaints/:id', handle: full, lazy: page(adminHelp, 'AdminComplaintPage') },
+              { path: 'earnings', lazy: page(() => import('./pages/admin/EarningsPage.jsx'), 'EarningsPage') },
+              { path: 'reviews', lazy: page(() => import('./pages/admin/ReviewsPage.jsx'), 'ReviewsPage') },
               { path: 'reports', lazy: page(() => import('./pages/admin/ReportsPage.jsx'), 'ReportsPage') },
               { path: 'settings', lazy: page(() => import('./pages/admin/SettingsPage.jsx'), 'SettingsPage') },
               { path: 'notifications', handle: full, lazy: page(notifications, 'NotificationsPage') },

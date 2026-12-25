@@ -17,7 +17,7 @@ export function StatusPill({ status, forSeller = false, pickup = false }) {
 export const photoOf = (order) => order.food.thumbUrl && { thumbUrl: order.food.thumbUrl };
 
 /** One order in a list. `note` is the line under the title. */
-export function OrderRow({ order, to, note, amount, forSeller }) {
+export function OrderRow({ order, to, note, amount, forSeller, badge = null }) {
   return (
     <Link to={to} viewTransition className="tap flex gap-3.5 rounded-3xl bg-white p-3 shadow-card">
       <FoodPhoto image={photoOf(order)} className="size-24 shrink-0 rounded-2xl" />
@@ -25,7 +25,10 @@ export function OrderRow({ order, to, note, amount, forSeller }) {
         <h3 className="line-clamp-2 text-lg">{order.food.title} × {order.quantity}</h3>
         <p className="truncate text-sm text-muted">{note}</p>
         <div className="mt-auto flex items-center justify-between gap-2 pt-1.5">
-          <StatusPill status={order.status} forSeller={forSeller} pickup={order.fulfilment === 'PICKUP'} />
+          <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <StatusPill status={order.status} forSeller={forSeller} pickup={order.fulfilment === 'PICKUP'} />
+            {badge}
+          </span>
           <span className="font-display text-lg font-bold leading-none">{amount}</span>
         </div>
       </div>
