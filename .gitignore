@@ -7,3 +7,6 @@ backend/uploads/
 backend/private-uploads/
 *.log
 backend/demo-accounts.txt
+
+# Service worker built by `npm run dev`
+dev-dist/

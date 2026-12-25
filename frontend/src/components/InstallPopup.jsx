@@ -6,9 +6,11 @@ import { createSavedStore } from '../utils/store.js';
 import { Sheet } from './Sheet.jsx';
 import { Button } from './ui.jsx';
 
-// Remembered on this device, so the popup appears only the first time.
-const seen = createSavedStore('lf-install-popup-seen');
+// When the popup may show again, remembered on this device. Older builds stored `true` here,
+// which counts as "now", so those people get one more offer.
+const nextShow = createSavedStore('lf-install-popup-seen');
 const DELAY_MS = 2500;
+const ASK_AGAIN_MS = 3 * 86_400_000;
 
 const PERKS = [
   ['⚡', 'Opens in a tap, straight from your home screen'],
@@ -17,24 +19,24 @@ const PERKS = [
 ];
 
 /**
- * Offers to install the app once, a moment after someone first opens it. It shows only where
- * installing is possible and the app is not installed yet. The home page card stays as a reminder.
+ * Offers to install the app a moment after someone opens it, and again 3 days after each
+ * "Maybe later". It shows only where installing is possible and the app is not installed yet.
  */
 export function InstallPopup() {
   const { mode, install } = useInstall();
-  const wasSeen = seen.use();
+  const showAt = Number(nextShow.use()) || 0;
   const sheet = useSheet('install-app');
 
   useEffect(() => {
-    if (!mode || wasSeen) return undefined;
+    if (!mode || Date.now() < showAt) return undefined;
     const timer = setTimeout(() => {
-      seen.set(true);
+      nextShow.set(Date.now() + ASK_AGAIN_MS);
       sheet.open();
     }, DELAY_MS);
     return () => clearTimeout(timer);
-    // Opened once; `sheet` changes with every page and must not restart the wait.
+    // `sheet` changes with every page and must not restart the wait.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, wasSeen]);
+  }, [mode, showAt]);
 
   const installNow = async () => {
     sheet.close();

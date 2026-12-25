@@ -23,6 +23,8 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       VitePWA({
         registerType: 'prompt',
+        // Lets Chrome offer "Install app" while running `npm run dev` too, not only on a build.
+        devOptions: { enabled: true, navigateFallbackAllowlist: [/^\/$/] },
         includeAssets: ['apple-touch-icon.png'],
         manifest: {
           id: '/',
