@@ -14,7 +14,7 @@ import { Bill, Button, Card, Chip, FormError, LoadError, Notice, Skeleton } from
 import { useForm } from '../../hooks/useForm.js';
 import { useTitle } from '../../hooks/useTitle.js';
 import { Page, TabPage } from '../../layouts/Page.jsx';
-import { dayFromNow, dayInText, formatDay, formatPrice } from '../../utils/format.js';
+import { dayFromNow, dayTimeInText, formatDay, formatDayTime, formatPrice } from '../../utils/format.js';
 import { isPickup, ORDER_STATUS, statusOf, stepsOf } from '../../utils/orders.js';
 
 /** The only two steps a seller makes. */
@@ -63,7 +63,7 @@ export function SellerOrdersPage() {
       <div className="flex flex-col gap-3">
         {orders.map((order) => (
           <OrderRow key={order.id} order={order} to={`/seller/orders/${order.id}`} amount={formatPrice(order.earningPaise)}
-            note={`${isPickup(order) ? 'Pickup' : 'Delivery'} ${formatDay(order.deliveryDate)} · ${order.customer.name}`} forSeller />
+            note={`${isPickup(order) ? 'Pickup' : 'Delivery'} ${formatDayTime(order.deliveryDate, order.deliveryTime)} · ${order.customer.name}`} forSeller />
         ))}
       </div>
       <LoadMore query={query} />
@@ -80,7 +80,7 @@ function HandOver({ order }) {
     await refresh();
   });
   if (order.deliveryDate > dayFromNow(0)) {
-    return <p className="mt-4 rounded-2xl bg-wood-50 p-3">The customer collects it {dayInText(order.deliveryDate)}. Their code completes the order.</p>;
+    return <p className="mt-4 rounded-2xl bg-wood-50 p-3">The customer collects it {dayTimeInText(order.deliveryDate, order.deliveryTime)}. Their code completes the order.</p>;
   }
   const { code } = form.values;
   return (
@@ -146,7 +146,7 @@ function Order({ order }) {
           </div>
           <dl className="mt-4 grid grid-cols-2 rounded-2xl bg-wood-50 p-3 text-center">
             <div><dt className="text-sm text-muted">Cook</dt><dd className="font-semibold">{formatDay(order.preparationDate)}</dd></div>
-            <div><dt className="text-sm text-muted">{isPickup(order) ? 'Pickup' : 'Delivery'}</dt><dd className="font-semibold">{formatDay(order.deliveryDate)}</dd></div>
+            <div><dt className="text-sm text-muted">{isPickup(order) ? 'Pickup' : 'Delivery'}</dt><dd className="font-semibold">{formatDayTime(order.deliveryDate, order.deliveryTime)}</dd></div>
           </dl>
         </Card>
         <Card>

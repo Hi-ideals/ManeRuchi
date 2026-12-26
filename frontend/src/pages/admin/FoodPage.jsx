@@ -9,7 +9,7 @@ import { useFilters } from '../../hooks/useFilters.js';
 import { useSheet } from '../../hooks/useSheet.js';
 import { useTitle } from '../../hooks/useTitle.js';
 import { TabPage } from '../../layouts/Page.jsx';
-import { formatDay, formatPrice, timeLeft } from '../../utils/format.js';
+import { formatDayTime, formatPrice, timeLeft } from '../../utils/format.js';
 
 function State({ food }) {
   if (food.status === 'REMOVED') return <Two top={<Pill tone="urgent">Removed</Pill>} bottom={food.removalReason} />;
@@ -47,7 +47,7 @@ export function AdminFoodPage() {
         { label: 'Dish', width: 'minmax(0,2fr)', render: (food) => <Dish food={food} /> },
         { label: 'Price', width: '80px', render: (food) => formatPrice(food.pricePaise) },
         { label: 'Sold', width: '80px', render: (food) => `${food.quantityTotal - food.quantityAvailable} of ${food.quantityTotal}` },
-        { label: 'Delivery', width: '110px', render: (food) => formatDay(food.deliveryDate) },
+        { label: 'Delivery', width: '110px', render: (food) => formatDayTime(food.deliveryDate, food.deliveryTime) },
         { label: 'State', render: (food) => <State food={food} /> },
         { label: 'Action', width: '110px', render: action },
       ]} />

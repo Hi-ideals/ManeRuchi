@@ -16,7 +16,7 @@ import { useForm } from '../../hooks/useForm.js';
 import { useSheet } from '../../hooks/useSheet.js';
 import { useTitle } from '../../hooks/useTitle.js';
 import { Page, TabPage } from '../../layouts/Page.jsx';
-import { formatDay, formatMoment, formatPrice } from '../../utils/format.js';
+import { formatDay, formatDayTime, formatMoment, formatPrice } from '../../utils/format.js';
 import { ORDER_STATUS, VEHICLES } from '../../utils/orders.js';
 
 /** Two filters need attention and are not a status of their own. */
@@ -45,8 +45,8 @@ export function AdminOrdersPage() {
         {
           label: 'Delivery',
           render: (order) => (order.fulfilment === 'PICKUP'
-            ? <Two top={formatDay(order.deliveryDate)} bottom="🏠 Pickup" />
-            : <Two top={formatDay(order.deliveryDate)} bottom={order.partnerName ?? (order.deliveryStatus === 'OPEN' ? 'No partner yet' : '')} />),
+            ? <Two top={formatDayTime(order.deliveryDate, order.deliveryTime)} bottom="🏠 Pickup" />
+            : <Two top={formatDayTime(order.deliveryDate, order.deliveryTime)} bottom={order.partnerName ?? (order.deliveryStatus === 'OPEN' ? 'No partner yet' : '')} />),
         },
         { label: 'Total', width: '80px', render: (order) => formatPrice(order.totalPaise) },
         { label: 'Status', width: '140px', render: (order) => <StatusPill status={order.status} pickup={order.fulfilment === 'PICKUP'} /> },
@@ -82,7 +82,7 @@ function Order({ order }) {
             {order.fulfilment === 'PICKUP' && <Pill>🏠 Pickup at the kitchen</Pill>}
           </div>
           <h2 className="mt-2 text-2xl">{order.title} × {order.quantity}</h2>
-          <p className="text-lg text-muted">Cook {formatDay(order.preparationDate)}, deliver {formatDay(order.deliveryDate)}</p>
+          <p className="text-lg text-muted">Cook {formatDay(order.preparationDate)}, deliver {formatDayTime(order.deliveryDate, order.deliveryTime)}</p>
           {order.cancelReason && <p className="mt-2">Cancelled: {order.cancelReason}</p>}
           {delivery?.wrongCodes > 0 && <p className="mt-2 font-semibold text-clay-600">{delivery.wrongCodes} wrong delivery codes were entered.</p>}
           {order.wrongPickupCodes > 0 && <p className="mt-2 font-semibold text-clay-600">{order.wrongPickupCodes} wrong pickup codes were entered.</p>}

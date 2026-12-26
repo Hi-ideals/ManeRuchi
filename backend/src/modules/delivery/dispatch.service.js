@@ -1,9 +1,9 @@
 import { randomInt } from 'node:crypto';
 import { afterCommit, query, withTransaction } from '../../config/db.js';
 import { sendToPartners } from '../../realtime.js';
-import { indiaDate } from '../../utils/dates.js';
+import { hhmm, indiaDate } from '../../utils/dates.js';
 import { AppError, conflict, notFound } from '../../utils/errors.js';
-import { formatDate, formatPaise } from '../../utils/format.js';
+import { formatDate, formatPaise, formatWhen } from '../../utils/format.js';
 import { notify } from '../notifications/notifications.service.js';
 import { changeStatus } from '../orders/order-status.js';
 import { recordEarnings } from '../payouts/payouts.service.js';
@@ -33,6 +33,7 @@ const toRequest = (row) => ({
   earningPaise: row.delivery_charge_paise,
   preparationDate: row.preparation_date,
   deliveryDate: row.delivery_date,
+  deliveryTime: hhmm(row.delivery_time),
   pickup: { kitchenName: row.kitchen_name, city: row.pickup_city, pincode: row.pickup_pincode },
   drop: { city: row.delivery_address.city, pincode: row.delivery_address.pincode },
 });
@@ -69,7 +70,7 @@ export async function broadcastRequest(client, order, exceptPartnerId = null) {
   await notify(client, rows.map((row) => row.user_id), {
     type: 'DELIVERY_REQUEST',
     title: 'New delivery request',
-    body: `${order.title} × ${order.quantity} on ${formatDate(order.delivery_date)}. ` +
+    body: `${order.title} × ${order.quantity} on ${formatWhen(order.delivery_date, order.delivery_time)}. ` +
       `You earn ${formatPaise(order.delivery_charge_paise)}.`,
     orderId: order.id,
   });

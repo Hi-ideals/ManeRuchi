@@ -51,7 +51,7 @@ test('a seller offers delivery, pickup or both, but never neither', async () => 
 
   const none = await post('/sellers/me/listings', {
     title: 'Upma', description: 'Soft rava upma', foodType: 'VEG', pricePaise: 5000, quantity: 5,
-    preparationDate: listed.preparationDate, deliveryDate: listed.deliveryDate, orderDeadline: listed.orderDeadline,
+    preparationDate: listed.preparationDate, deliveryDate: listed.deliveryDate, deliveryTime: '13:00', orderDeadline: listed.orderDeadline,
     offersDelivery: false,
   }, seller.token);
   assert.equal(none.body.error.details[0].field, 'offersDelivery');

@@ -30,7 +30,7 @@ test('customers can ask only for food that is sold out or closed, and take it ba
 
   const draft = await post('/sellers/me/listings', {
     title: 'Upma', description: 'Soft rava upma', foodType: 'VEG', pricePaise: 5000, quantity: 5,
-    preparationDate: dosa.preparationDate, deliveryDate: dosa.deliveryDate, orderDeadline: dosa.orderDeadline,
+    preparationDate: dosa.preparationDate, deliveryDate: dosa.deliveryDate, deliveryTime: '13:00', orderDeadline: dosa.orderDeadline,
   }, seller.token);
   assert.equal(code(await ask(draft.body.data.listing, ravi)), 'NOT_FOUND');
 
@@ -69,7 +69,7 @@ test('selling it again tells everyone who asked, once, with a link to the new fo
   const day = indiaDate(new Date(Date.now() + 2 * 86_400_000));
   const again = await post('/sellers/me/listings', {
     title: 'Full Veg Thali', description: 'Rice, chapati and two curries', foodType: 'VEG', pricePaise: 15000,
-    quantity: 10, preparationDate: day, deliveryDate: day, orderDeadline: new Date(Date.now() + 86_400_000).toISOString(),
+    quantity: 10, preparationDate: day, deliveryDate: day, deliveryTime: '13:00', orderDeadline: new Date(Date.now() + 86_400_000).toISOString(),
     copiedFromId: thali.id,
   }, seller.token);
   const copy = again.body.data.listing;

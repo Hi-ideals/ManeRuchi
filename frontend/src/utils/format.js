@@ -62,3 +62,15 @@ export function timeLeft(deadline) {
 export const count = (number, word) => `${number} ${word}${number === 1 ? '' : 's'}`;
 
 export const firstName = (fullName) => fullName.trim().split(/\s+/)[0];
+
+/** '13:30' becomes '1:30 pm'. The time never wraps before am or pm. */
+export function formatTime(time) {
+  const [hours, minutes] = time.split(':').map(Number);
+  return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')}\u00a0${hours < 12 ? 'am' : 'pm'}`;
+}
+
+/** 'Tomorrow, 1:30 pm', or just the day for older food that has no time. */
+export const formatDayTime = (day, time) => (time ? `${formatDay(day)}, ${formatTime(time)}` : formatDay(day));
+
+/** The same inside a sentence: 'tomorrow at 1:30 pm'. */
+export const dayTimeInText = (day, time) => (time ? `${dayInText(day)} at ${formatTime(time)}` : dayInText(day));

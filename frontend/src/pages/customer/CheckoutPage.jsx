@@ -15,7 +15,7 @@ import { usePay } from '../../hooks/usePay.js';
 import { useSheet } from '../../hooks/useSheet.js';
 import { useTitle } from '../../hooks/useTitle.js';
 import { Page } from '../../layouts/Page.jsx';
-import { dayInText, formatPrice } from '../../utils/format.js';
+import { dayInText, dayTimeInText, formatPrice } from '../../utils/format.js';
 
 export function CheckoutPage() {
   useTitle('Checkout');
@@ -133,7 +133,7 @@ function Checkout({ listing, addresses, isBulk }) {
 
         <p className="flex items-center gap-3 rounded-3xl bg-gold-100 px-5 py-4 text-lg leading-snug">
           <span className="text-3xl" aria-hidden="true">{isPickup ? '🏠' : '🛵'}</span>
-          <span>Cooked {dayInText(listing.preparationDate)}, {isPickup ? 'ready to pick up' : 'delivered'} <strong>{dayInText(listing.deliveryDate)}</strong></span>
+          <span>Cooked {dayInText(listing.preparationDate)}, {isPickup ? 'ready to pick up' : 'delivered'} <strong>{dayTimeInText(listing.deliveryDate, listing.deliveryTime)}</strong></span>
         </p>
 
         {isPickup && (

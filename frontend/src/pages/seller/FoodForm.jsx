@@ -35,6 +35,7 @@ function startValues(source, isCopy) {
     quantity: source ? String(source.quantityTotal) : '',
     preparationDate,
     deliveryDate,
+    deliveryTime: source?.deliveryTime ?? '13:00',
     deadline: isCopy || !source ? usualDeadline(preparationDate) : toIndiaTime(source.orderDeadline),
   };
 }
@@ -75,6 +76,7 @@ export function FoodForm({ listing = null, copy = null, copiedPhotos = [] }) {
         quantity: Number(values.quantity),
         preparationDate: values.preparationDate,
         deliveryDate: values.deliveryDate,
+        deliveryTime: values.deliveryTime,
         orderDeadline: fromIndiaTime(values.deadline),
       });
       savedId.current = saved.id;
@@ -154,8 +156,11 @@ export function FoodForm({ listing = null, copy = null, copiedPhotos = [] }) {
             <Chip selected={!cooksBefore} onClick={() => setDates({ preparationDate: values.deliveryDate })}>Same day</Chip>
             <Chip selected={cooksBefore} disabled={isToday} className="disabled:opacity-40" onClick={() => setDates({ preparationDate: addDays(values.deliveryDate, -1) })}>Day before</Chip>
           </div>
+          <Field label={values.offersDelivery ? 'Delivery time' : 'Pickup time'} type="time" className="mt-5 max-w-56"
+            hint={values.offersDelivery ? 'Customers and the delivery partner see this time.' : 'Customers see this time.'}
+            {...form.field('deliveryTime')} />
         </fieldset>
-        {hasOrders && <p className="text-sm text-muted">Customers have ordered already, so the days cannot change.</p>}
+        {hasOrders && <p className="text-sm text-muted">Customers have ordered already, so the days and time cannot change.</p>}
         <Field label="Take orders until" type="datetime-local" {...form.field('deadline')} error={form.error('orderDeadline')}
           hint="After this time you know exactly how much to cook."
           onChange={(event) => { deadlineChosen.current = true; set('deadline', event.target.value, 'orderDeadline'); }} />

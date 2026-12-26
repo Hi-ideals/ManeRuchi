@@ -90,7 +90,7 @@ export async function listListings({ q, status, sellerId, page, pageSize }) {
   const { rows, ...paging } = await listQuery({
     select: `l.id, l.title, l.food_type AS "foodType", l.price_paise AS "pricePaise",
       l.quantity_total AS "quantityTotal", l.quantity_available AS "quantityAvailable",
-      l.delivery_date AS "deliveryDate", l.order_deadline AS "orderDeadline", l.status,
+      l.delivery_date AS "deliveryDate", to_char(l.delivery_time, 'HH24:MI') AS "deliveryTime", l.order_deadline AS "orderDeadline", l.status,
       l.removal_reason AS "removalReason", l.seller_id AS "sellerId",
       s.kitchen_name AS "kitchenName", s.city, l.created_at AS "createdAt",
       (SELECT i.file_key FROM listing_images i

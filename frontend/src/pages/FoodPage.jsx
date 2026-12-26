@@ -14,7 +14,7 @@ import { Button, LoadError, Notice, Skeleton, VegMark } from '../components/ui.j
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTitle } from '../hooks/useTitle.js';
 import { useGoBack } from '../layouts/ScreenBar.jsx';
-import { formatDay, formatMoment, formatPrice } from '../utils/format.js';
+import { formatDay, formatDayTime, formatMoment, formatPrice } from '../utils/format.js';
 
 export function FoodPage() {
   const { id } = useParams();
@@ -123,7 +123,7 @@ function Schedule({ listing }) {
   const steps = [
     ['⏰', 'Order by', formatMoment(listing.orderDeadline)],
     ['🍳', 'Cooked', formatDay(listing.preparationDate)],
-    listing.offersDelivery ? ['🛵', 'Delivered', formatDay(listing.deliveryDate)] : ['🏠', 'Pick up', formatDay(listing.deliveryDate)],
+    listing.offersDelivery ? ['🛵', 'Delivered', formatDayTime(listing.deliveryDate, listing.deliveryTime)] : ['🏠', 'Pick up', formatDayTime(listing.deliveryDate, listing.deliveryTime)],
   ];
   return (
     <>

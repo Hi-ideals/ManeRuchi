@@ -9,6 +9,7 @@ const pricePaise = z
   .min(100, 'The price must be at least ₹1.')
   .max(1_000_000, 'The price can be at most ₹10,000.');
 const date = z.iso.date('Use the format YYYY-MM-DD.');
+const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Choose a delivery time.');
 
 export const createListingBody = z.object({
   title: z.string().trim().min(3, 'Enter a title.').max(100),
@@ -26,6 +27,8 @@ export const createListingBody = z.object({
     .max(1000, 'You can make at most 1,000.'),
   preparationDate: date,
   deliveryDate: date,
+  // India time. Customers and delivery partners see it.
+  deliveryTime: time,
   orderDeadline: z.iso
     .datetime({ offset: true, message: 'Enter a date and time with a time zone.' })
     .transform((value) => new Date(value)),

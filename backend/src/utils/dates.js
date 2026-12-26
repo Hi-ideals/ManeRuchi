@@ -12,3 +12,9 @@ export function indiaDate(moment = new Date()) {
   );
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
+
+/** A TIME column as 'HH:MM', or null. */
+export const hhmm = (time) => (time ? String(time).slice(0, 5) : null);
+
+/** The moment a date and time in India happen. */
+export const indiaMoment = (date, time) => new Date(`${date}T${time}:00+05:30`);

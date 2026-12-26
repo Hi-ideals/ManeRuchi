@@ -1,11 +1,13 @@
 import { afterCommit, query } from '../../config/db.js';
-import { formatPaise } from '../../utils/format.js';
+import { formatPaise, formatTime } from '../../utils/format.js';
 import { render } from './layout.js';
 import { queueEmail } from './mailer.js';
 
 const longDate = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 /** '2026-12-27' becomes 'Sun, 27 Dec'. */
 const dayOf = (date) => longDate.format(new Date(`${date}T00:00:00Z`));
+/** The delivery day, with the time when the seller set one. */
+const whenOf = (o) => (o.delivery_time ? `${dayOf(o.delivery_date)}, ${formatTime(o.delivery_time)}` : dayOf(o.delivery_date));
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
 
 const ORDER = `
@@ -27,7 +29,7 @@ const number = (o) => `MR${o.order_number}`;
 function deliveryRows(o) {
   if (o.fulfilment === 'PICKUP') {
     return [
-      ['Pick up on', dayOf(o.delivery_date)],
+      ['Pick up on', whenOf(o)],
       ['Pick up at', `${o.kitchen_name}\n${o.pickup_address}\n${o.seller_city} ${o.seller_pincode}`],
       ['Kitchen phone', o.seller_phone],
       ['Pickup code', `${o.pickup_code} (show it at the kitchen)`],
@@ -35,7 +37,7 @@ function deliveryRows(o) {
   }
   const a = o.delivery_address;
   return [
-    ['Delivery on', dayOf(o.delivery_date)],
+    ['Delivery on', whenOf(o)],
     ['Deliver to', [a.recipientName ?? a.recipient_name, a.line1, a.landmark, `${a.city} ${a.pincode}`].filter(Boolean).join('\n')],
   ];
 }
@@ -95,7 +97,7 @@ function sellerNewOrder(o) {
     kind: 'ORDER_PAID',
     userId: o.seller_id,
     to: o.seller_email,
-    subject: `New order ${number(o)}: ${food(o)} for ${dayOf(o.delivery_date)}`,
+    subject: `New order ${number(o)}: ${food(o)} for ${whenOf(o)}`,
     ...render({
       heading: 'You have a new order 🎉',
       intro: `${firstName(o.customer_name)} paid for ${food(o)}.`,
@@ -103,7 +105,7 @@ function sellerNewOrder(o) {
         ['Order', number(o)],
         ['Food', food(o)],
         ['Cook on', dayOf(o.preparation_date)],
-        [o.fulfilment === 'PICKUP' ? 'Customer picks up on' : 'Delivery on', dayOf(o.delivery_date)],
+        [o.fulfilment === 'PICKUP' ? 'Customer picks up on' : 'Delivery on', whenOf(o)],
         ['How', o.fulfilment === 'PICKUP' ? 'The customer collects it from your kitchen' : 'A delivery partner collects it from you'],
         ['Customer', firstName(o.customer_name)],
       ],
@@ -120,11 +122,11 @@ function sellerCancelled(o) {
     subject: `Order ${number(o)} cancelled: do not cook ${o.title}`,
     ...render({
       heading: 'An order was cancelled',
-      intro: `Please do not prepare ${food(o)} for ${dayOf(o.delivery_date)}. The order was cancelled.`,
+      intro: `Please do not prepare ${food(o)} for ${whenOf(o)}. The order was cancelled.`,
       rows: [
         ['Order', number(o)],
         ['Food', food(o)],
-        ['Was for', dayOf(o.delivery_date)],
+        ['Was for', whenOf(o)],
         ...(o.cancel_reason ? [['Reason', o.cancel_reason]] : []),
       ],
       button: { label: 'Open the order', path: `/seller/orders/${o.id}` },

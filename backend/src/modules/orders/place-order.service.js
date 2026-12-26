@@ -147,9 +147,10 @@ export const placeOrder = (customerId, idempotencyKey, input) =>
     const { rows } = await client.query(
       `INSERT INTO orders (customer_id, seller_id, listing_id, idempotency_key, title, food_type,
          preparation_date, delivery_date, delivery_address, quantity, unit_price_paise,
-         delivery_charge_paise, total_paise, commission_paise, reserved_until, fulfilment, pickup_code)
+         delivery_charge_paise, total_paise, commission_paise, reserved_until, fulfilment, pickup_code,
+         delivery_time)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13,
-         $14, now() + make_interval(mins => $15), $16, $17)
+         $14, now() + make_interval(mins => $15), $16, $17, $18)
        RETURNING *`,
       [
         customerId, listing.seller_id, listingId, idempotencyKey, listing.title, listing.food_type,
@@ -157,6 +158,7 @@ export const placeOrder = (customerId, idempotencyKey, input) =>
         price.unitPricePaise, price.deliveryChargePaise, price.totalPaise,
         calculateCommission(price.foodTotalPaise, settings), settings.reservationMinutes,
         fulfilment, fulfilment === 'PICKUP' ? String(randomInt(10_000)).padStart(4, '0') : null,
+        listing.delivery_time,
       ],
     );
     await logNewOrder(client, rows[0]);

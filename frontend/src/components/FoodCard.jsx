@@ -2,7 +2,7 @@ import { House, Truck } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useIsMobile } from '../hooks/device.js';
-import { formatDay, formatPrice } from '../utils/format.js';
+import { formatDayTime, formatPrice } from '../utils/format.js';
 import { Countdown } from './Countdown.jsx';
 import { Reveal } from './Reveal.jsx';
 import { RatingBadge } from './Stars.jsx';
@@ -26,7 +26,7 @@ const DeliveredOn = ({ listing }) => {
   const Icon = listing.offersDelivery ? Truck : House;
   return (
     <span className="inline-flex items-center gap-1 text-sm font-semibold text-leaf-700">
-      <Icon className="size-4 shrink-0" aria-hidden="true" /> {listing.offersDelivery ? '' : 'Pickup '}{formatDay(listing.deliveryDate)}
+      <Icon className="size-4 shrink-0" aria-hidden="true" /> {listing.offersDelivery ? '' : 'Pickup '}{formatDayTime(listing.deliveryDate, listing.deliveryTime)}
     </span>
   );
 };

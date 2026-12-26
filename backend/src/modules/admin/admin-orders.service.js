@@ -10,7 +10,8 @@ const ORDER_NUMBER = "('MR' || o.order_number)";
 export async function listOrders({ q, status, deliveryDate, unassigned, overdue, page, pageSize }) {
   const { rows, ...paging } = await listQuery({
     select: `o.id, ${ORDER_NUMBER} AS "orderNumber", o.title, o.quantity, o.status,
-      o.total_paise AS "totalPaise", o.delivery_date AS "deliveryDate", o.fulfilment,
+      o.total_paise AS "totalPaise", o.delivery_date AS "deliveryDate",
+      to_char(o.delivery_time, 'HH24:MI') AS "deliveryTime", o.fulfilment,
       c.full_name AS "customerName", s.kitchen_name AS "kitchenName",
       du.full_name AS "partnerName", d.status AS "deliveryStatus", o.created_at AS "createdAt"`,
     from: `orders o
@@ -45,7 +46,8 @@ export async function getOrder(id) {
        o.total_paise AS "totalPaise", o.commission_paise AS "commissionPaise", o.status,
        o.cancel_reason AS "cancelReason", o.preparation_date AS "preparationDate", o.fulfilment,
        o.wrong_pickup_codes AS "wrongPickupCodes", o.completed_note AS "completedNote",
-       o.delivery_date AS "deliveryDate", o.delivery_address AS "deliveryAddress",
+       o.delivery_date AS "deliveryDate", to_char(o.delivery_time, 'HH24:MI') AS "deliveryTime",
+       o.delivery_address AS "deliveryAddress",
        o.created_at AS "createdAt", o.paid_at AS "paidAt",
        ${person('c')} AS customer, ${person('su')} AS seller,
        s.kitchen_name AS "kitchenName", s.pickup_address AS "pickupAddress",

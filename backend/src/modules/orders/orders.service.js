@@ -1,5 +1,5 @@
 import { query, withTransaction } from '../../config/db.js';
-import { indiaDate } from '../../utils/dates.js';
+import { hhmm, indiaDate } from '../../utils/dates.js';
 import { AppError, conflict, notFound } from '../../utils/errors.js';
 import { formatDate } from '../../utils/format.js';
 import { listingImages } from '../../utils/image-store.js';
@@ -56,6 +56,7 @@ const toOrder = (row) => ({
   foodTotalPaise: row.unit_price_paise * row.quantity,
   preparationDate: row.preparation_date,
   deliveryDate: row.delivery_date,
+  deliveryTime: hhmm(row.delivery_time),
   createdAt: row.created_at,
   paidAt: row.paid_at,
   cancelReason: row.cancel_reason,

@@ -1,3 +1,4 @@
+import { hhmm } from '../../utils/dates.js';
 import { listingImages } from '../../utils/image-store.js';
 import { DISH_RATING, toRating } from '../reviews/ratings.js';
 
@@ -35,6 +36,7 @@ export const toPublicListing = (row) => ({
   quantityAvailable: row.quantity_available,
   preparationDate: row.preparation_date,
   deliveryDate: row.delivery_date,
+  deliveryTime: hhmm(row.delivery_time),
   orderDeadline: row.order_deadline,
   isOrderable: row.is_orderable,
   images: row.images.map(({ id, key }) => ({ id, ...listingImages.urls(key) })),

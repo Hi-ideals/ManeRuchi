@@ -22,6 +22,7 @@ const food = (extra = {}) => ({
   quantity: 30,
   preparationDate: inDays(2),
   deliveryDate: inDays(2),
+  deliveryTime: '13:00',
   orderDeadline: deadlineInDays(1),
   ...extra,
 });
@@ -117,6 +118,13 @@ test('schedule and value rules are enforced', async () => {
   await fails({ preparationDate: '2030-02-31' }, 'preparationDate');
   await fails({ pricePaise: 80.5 }, 'pricePaise');
   await fails({ quantity: 0 }, 'quantity');
+  await fails({ deliveryTime: undefined }, 'deliveryTime');
+  await fails({ deliveryTime: '25:00' }, 'deliveryTime');
+  // Delivery cannot be before orders close.
+  await fails({ preparationDate: inDays(1), deliveryDate: inDays(1), deliveryTime: '06:00',
+    orderDeadline: new Date(`${inDays(1)}T09:00:00+05:30`).toISOString() }, 'deliveryTime');
+  const ok = await post(BASE, food({ deliveryTime: '19:30' }), seller.token);
+  assert.equal(ok.body.data.listing.deliveryTime, '19:30');
 });
 
 test('a listing is published only with a photo and a future schedule', async () => {
@@ -139,17 +147,17 @@ test('a listing is published only with a photo and a future schedule', async () 
   assert.equal((await publish(late.id)).body.error.details[0].field, 'orderDeadline');
 
   // Food for today can be sold while its orders are still open, food for yesterday cannot.
-  const endOfToday = new Date(`${inDays(0)}T23:59:00+05:30`);
+  const endOfToday = new Date(`${inDays(0)}T23:58:00+05:30`);
   const today = await draft(seller, {
-    preparationDate: inDays(0), deliveryDate: inDays(0), orderDeadline: endOfToday.toISOString(),
+    preparationDate: inDays(0), deliveryDate: inDays(0), deliveryTime: '23:59', orderDeadline: endOfToday.toISOString(),
   });
   await upload(seller, today.id, jpeg);
   assert.equal((await publish(today.id)).body.data.listing.status, 'PUBLISHED');
   const closed = await draft(seller, {
-    preparationDate: inDays(0), deliveryDate: inDays(0), orderDeadline: new Date(Date.now() - 1000).toISOString(),
+    preparationDate: inDays(0), deliveryDate: inDays(0), deliveryTime: '23:59', orderDeadline: new Date(Date.now() - 1000).toISOString(),
   });
   assert.equal((await publish(closed.id)).status, 400);
-  const yesterday = await draft(seller, { preparationDate: inDays(-1), deliveryDate: inDays(-1), orderDeadline: deadlineInDays(-1) });
+  const yesterday = await draft(seller, { preparationDate: inDays(-1), deliveryDate: inDays(-1), deliveryTime: '23:59', orderDeadline: deadlineInDays(-1) });
   await upload(seller, yesterday.id, jpeg);
   assert.ok((await publish(yesterday.id)).body.error.details.some(({ field }) => field === 'deliveryDate' || field === 'orderDeadline'));
 });

@@ -8,7 +8,7 @@ import { OrderRow } from '../../components/OrderParts.jsx';
 import { Button, LoadError, Notice, Skeleton } from '../../components/ui.jsx';
 import { useTitle } from '../../hooks/useTitle.js';
 import { TabPage } from '../../layouts/Page.jsx';
-import { formatDay, formatPrice } from '../../utils/format.js';
+import { formatDayTime, formatPrice } from '../../utils/format.js';
 import { ORDER_STATUS } from '../../utils/orders.js';
 import { Stars } from '../../components/Stars.jsx';
 import { PushBanner } from '../../components/PushAlerts.jsx';
@@ -51,7 +51,7 @@ export function OrdersPage() {
           <div className="flex flex-col gap-3">
             {list.map((order) => (
               <OrderRow key={order.id} order={order} to={`/orders/${order.id}`} amount={formatPrice(order.totalPaise)} badge={rateBadge(order)}
-                note={`${order.fulfilment === 'PICKUP' ? 'Pickup' : 'Delivery'} ${formatDay(order.deliveryDate)} · ${order.seller.kitchenName}`} />
+                note={`${order.fulfilment === 'PICKUP' ? 'Pickup' : 'Delivery'} ${formatDayTime(order.deliveryDate, order.deliveryTime)} · ${order.seller.kitchenName}`} />
             ))}
           </div>
         </section>

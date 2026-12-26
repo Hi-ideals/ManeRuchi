@@ -8,7 +8,7 @@ import { LoadMore } from '../../components/LoadMore.jsx';
 import { Button, Chip, LoadError, Notice, Skeleton } from '../../components/ui.jsx';
 import { useTitle } from '../../hooks/useTitle.js';
 import { TabPage } from '../../layouts/Page.jsx';
-import { formatDay, formatPrice } from '../../utils/format.js';
+import { formatDayTime, formatPrice } from '../../utils/format.js';
 
 export function DeliveriesPage() {
   useTitle('My deliveries');
@@ -30,7 +30,7 @@ export function DeliveriesPage() {
         {deliveries.map((delivery) => (
           <Link key={delivery.orderId} to={`/delivery/orders/${delivery.orderId}`} viewTransition className="tap rounded-3xl bg-white p-5 shadow-card">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="text-xl">{formatDay(delivery.deliveryDate)}</h2>
+              <h2 className="text-xl">{formatDayTime(delivery.deliveryDate, delivery.deliveryTime)}</h2>
               <DeliveryPill status={delivery.status} />
             </div>
             <Route pickup={delivery.pickup} drop={delivery.drop} />

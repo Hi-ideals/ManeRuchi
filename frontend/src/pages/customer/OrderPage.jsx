@@ -10,7 +10,7 @@ import { Bill, Button, Card, ConfirmButton, LoadError, Notice, Skeleton } from '
 import { usePay } from '../../hooks/usePay.js';
 import { useTitle } from '../../hooks/useTitle.js';
 import { Page } from '../../layouts/Page.jsx';
-import { dayInText, formatPrice } from '../../utils/format.js';
+import { dayTimeInText, formatPrice } from '../../utils/format.js';
 import { isPickup, statusOf, stepsOf } from '../../utils/orders.js';
 
 export function OrderPage() {
@@ -92,7 +92,7 @@ function Headline({ order }) {
       {order.cancelReason && <p className="mt-1 text-wood-100">Reason: {order.cancelReason}</p>}
       {isComing && (
         <p className="mt-3 inline-block rounded-full bg-gold-400 px-4 py-1 font-display text-lg font-bold text-wood-900">
-          {isPickup(order) ? 'Pick up' : 'Arrives'} {dayInText(order.deliveryDate)}
+          {isPickup(order) ? 'Pick up' : 'Arrives'} {dayTimeInText(order.deliveryDate, order.deliveryTime)}
         </p>
       )}
       {order.refund && (

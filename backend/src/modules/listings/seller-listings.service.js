@@ -1,5 +1,5 @@
 import { pool, query, withTransaction } from '../../config/db.js';
-import { indiaDate } from '../../utils/dates.js';
+import { hhmm, indiaDate, indiaMoment } from '../../utils/dates.js';
 import { AppError, conflict, forbidden, notFound } from '../../utils/errors.js';
 import { listingImages } from '../../utils/image-store.js';
 import { announceBack } from './food-requests.service.js';
@@ -11,7 +11,7 @@ const invalid = (field, message) =>
   new AppError(400, 'VALIDATION_ERROR', message, [{ field, message }]);
 
 /** Rules that hold for every saved listing. */
-function checkSchedule({ preparationDate, deliveryDate, orderDeadline, offersDelivery, offersPickup }) {
+function checkSchedule({ preparationDate, deliveryDate, deliveryTime, orderDeadline, offersDelivery, offersPickup }) {
   if (!offersDelivery && !offersPickup) {
     throw invalid('offersDelivery', 'Choose delivery, pickup or both.');
   }
@@ -20,6 +20,9 @@ function checkSchedule({ preparationDate, deliveryDate, orderDeadline, offersDel
   }
   if (indiaDate(orderDeadline) > preparationDate) {
     throw invalid('orderDeadline', 'Orders must close by the end of the preparation date.');
+  }
+  if (deliveryTime && indiaMoment(deliveryDate, deliveryTime) <= orderDeadline) {
+    throw invalid('deliveryTime', 'The delivery time must be after orders close.');
   }
 }
 
@@ -50,6 +53,7 @@ const fieldsOf = (row) => ({
   quantity: row.quantity_total,
   preparationDate: row.preparation_date,
   deliveryDate: row.delivery_date,
+  deliveryTime: hhmm(row.delivery_time),
   orderDeadline: row.order_deadline,
 });
 
@@ -115,12 +119,12 @@ export async function createListing(sellerId, { offersDelivery = true, offersPic
   const { rows } = await query(
     `INSERT INTO listings (seller_id, title, description, food_type, price_paise, quantity_total,
        quantity_available, preparation_date, delivery_date, order_deadline, category_id,
-       offers_delivery, offers_pickup, copied_from)
-     VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id`,
+       offers_delivery, offers_pickup, copied_from, delivery_time)
+     VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING id`,
     [
       sellerId, input.title, input.description, input.foodType, input.pricePaise, input.quantity,
       input.preparationDate, input.deliveryDate, input.orderDeadline, input.categoryId,
-      input.offersDelivery, input.offersPickup, source[0]?.id ?? null,
+      input.offersDelivery, input.offersPickup, source[0]?.id ?? null, input.deliveryTime,
     ],
   );
   return getOwnListing(sellerId, rows[0].id);
@@ -134,9 +138,9 @@ export async function updateListing(sellerId, id, changes) {
     const changed = (field) => String(next[field]) !== String(current[field]);
 
     const ordered = row.quantity_total - row.quantity_available;
-    if (ordered > 0 && ['foodType', 'preparationDate', 'deliveryDate'].some(changed)) {
+    if (ordered > 0 && ['foodType', 'preparationDate', 'deliveryDate', 'deliveryTime'].some(changed)) {
       throw conflict(
-        'Customers have already ordered, so the food type and dates cannot change.',
+        'Customers have already ordered, so the food type, dates and delivery time cannot change.',
         'LISTING_HAS_ORDERS',
       );
     }
@@ -153,12 +157,12 @@ export async function updateListing(sellerId, id, changes) {
     await client.query(
       `UPDATE listings SET title = $2, description = $3, food_type = $4, price_paise = $5,
          quantity_total = $6, quantity_available = $7, preparation_date = $8, delivery_date = $9,
-         order_deadline = $10, category_id = $11, offers_delivery = $12, offers_pickup = $13, updated_at = now()
+         order_deadline = $10, category_id = $11, offers_delivery = $12, offers_pickup = $13, delivery_time = $14, updated_at = now()
        WHERE id = $1`,
       [
         id, next.title, next.description, next.foodType, next.pricePaise, next.quantity,
         next.quantity - ordered, next.preparationDate, next.deliveryDate, next.orderDeadline,
-        next.categoryId, next.offersDelivery, next.offersPickup,
+        next.categoryId, next.offersDelivery, next.offersPickup, next.deliveryTime,
       ],
     );
     // More portions or a later deadline can make sold-out food orderable again.

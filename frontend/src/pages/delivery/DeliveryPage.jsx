@@ -10,7 +10,7 @@ import { Button, Card, ConfirmButton, FormError, LoadError, Notice, Skeleton } f
 import { useForm } from '../../hooks/useForm.js';
 import { useTitle } from '../../hooks/useTitle.js';
 import { Page } from '../../layouts/Page.jsx';
-import { dayFromNow, dayInText, formatPrice } from '../../utils/format.js';
+import { dayFromNow, dayTimeInText, formatPrice, formatTime } from '../../utils/format.js';
 
 export function DeliveryPage() {
   const { id } = useParams();
@@ -54,13 +54,14 @@ function Delivery({ delivery }) {
   );
 }
 
-function headline({ status, orderStatus, deliveryDate }) {
+function headline({ status, orderStatus, deliveryDate, deliveryTime }) {
+  const by = deliveryTime ? ` Deliver by ${formatTime(deliveryTime)}.` : '';
   if (status === 'DELIVERED') return ['🎉', 'Delivered', 'Well done! The money is added to your earnings.'];
   if (status === 'CANCELLED') return ['🚫', 'Cancelled', 'This order was cancelled. There is nothing to do.'];
-  if (status === 'PICKED_UP') return ['🛵', 'Take it to the customer', 'Ask for their 4-digit code when you hand over the food.'];
-  if (deliveryDate > dayFromNow(0)) return ['📅', `Pick up ${dayInText(deliveryDate)}`, 'You can plan your way already.'];
-  if (orderStatus !== 'READY') return ['🍳', 'Still cooking', 'You will hear as soon as the food is ready.'];
-  return ['🥡', 'Ready to pick up', 'The food is packed and waiting at the kitchen.'];
+  if (status === 'PICKED_UP') return ['🛵', 'Take it to the customer', `Ask for their 4-digit code when you hand over the food.${by}`];
+  if (deliveryDate > dayFromNow(0)) return ['📅', `Deliver ${dayTimeInText(deliveryDate, deliveryTime)}`, 'You can plan your way already.'];
+  if (orderStatus !== 'READY') return ['🍳', 'Still cooking', `You will hear as soon as the food is ready.${by}`];
+  return ['🥡', 'Ready to pick up', `The food is packed and waiting at the kitchen.${by}`];
 }
 
 function Headline({ delivery }) {

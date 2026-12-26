@@ -10,7 +10,7 @@ import { LoadMore } from '../../components/LoadMore.jsx';
 import { Button, Chip, LoadError, Notice, Pill, Skeleton } from '../../components/ui.jsx';
 import { useTitle } from '../../hooks/useTitle.js';
 import { TabPage } from '../../layouts/Page.jsx';
-import { formatDay, formatPrice } from '../../utils/format.js';
+import { formatDayTime, formatPrice } from '../../utils/format.js';
 
 const FILTERS = [['', 'All'], ['PUBLISHED', 'On the menu'], ['DRAFT', 'Drafts'], ['CLOSED', 'Stopped']];
 
@@ -39,7 +39,7 @@ export function SellerFoodPage() {
             <div className="flex min-w-0 flex-1 flex-col py-0.5">
               <h2 className="line-clamp-2 text-lg">{listing.title}</h2>
               <p className="text-sm text-muted">
-                {formatDay(listing.deliveryDate)} · {listing.quantityTotal - listing.quantityAvailable} of {listing.quantityTotal} sold
+                {formatDayTime(listing.deliveryDate, listing.deliveryTime)} · {listing.quantityTotal - listing.quantityAvailable} of {listing.quantityTotal} sold
               </p>
               <div className="mt-auto flex items-center justify-between gap-2 pt-1.5">
                 <span className="flex flex-wrap items-center gap-1.5">

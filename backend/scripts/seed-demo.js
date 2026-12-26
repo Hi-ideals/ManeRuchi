@@ -110,6 +110,7 @@ try {
       quantity: 20,
       preparationDate: deliveryDate,
       deliveryDate,
+      deliveryTime: '13:00',
       // Orders close the evening before the food is cooked.
       orderDeadline: new Date(`${day(dish.days - 1)}T20:00:00+05:30`),
     });

@@ -8,7 +8,7 @@ import { Card, ConfirmButton, LoadError, Notice, Skeleton, Switch } from '../../
 import { useTitle } from '../../hooks/useTitle.js';
 import { NotificationBell } from '../../layouts/NotificationBell.jsx';
 import { TabPage } from '../../layouts/Page.jsx';
-import { formatDay, formatPrice } from '../../utils/format.js';
+import { formatDayTime, formatPrice } from '../../utils/format.js';
 import { PushBanner } from '../../components/PushAlerts.jsx';
 
 export function RequestsPage() {
@@ -59,7 +59,7 @@ function Request({ request, onAccept, isBusy, disabled }) {
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-muted">Deliver on</p>
-          <h2 className="text-2xl">{formatDay(request.deliveryDate)}</h2>
+          <h2 className="text-2xl">{formatDayTime(request.deliveryDate, request.deliveryTime)}</h2>
         </div>
         <div className="text-right">
           <p className="text-muted">You earn</p>

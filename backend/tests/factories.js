@@ -33,7 +33,7 @@ export async function publish(seller, extra = {}) {
   const date = indiaDate(new Date(Date.now() + 2 * DAY));
   const res = await post('/sellers/me/listings', {
     title: 'Masala Dosa', description: 'Crisp dosa with potato', foodType: 'VEG', pricePaise: 8000,
-    quantity: 10, preparationDate: date, deliveryDate: date,
+    quantity: 10, preparationDate: date, deliveryDate: date, deliveryTime: '13:00',
     orderDeadline: new Date(Date.now() + DAY).toISOString(), ...extra,
   }, seller.token);
   assert.equal(res.status, 201);

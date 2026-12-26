@@ -1,4 +1,4 @@
-import { formatDate } from '../../utils/format.js';
+import { formatWhen } from '../../utils/format.js';
 import { notify } from '../notifications/notifications.service.js';
 
 /** Who hears about each new status, and what they are told. */
@@ -48,7 +48,7 @@ export async function notifyStatusChange(client, order, status) {
   };
   const details = {
     food: `${order.title} × ${order.quantity}`,
-    date: formatDate(order.delivery_date),
+    date: formatWhen(order.delivery_date, order.delivery_time),
     pickup: order.fulfilment === 'PICKUP',
   };
   for (const [person, write] of Object.entries(messages)) {

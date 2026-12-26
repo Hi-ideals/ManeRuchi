@@ -52,6 +52,9 @@ test('a paid order emails the customer a receipt and the seller the new order', 
   assert.match(receipt.subject, new RegExp(`^Order ${number} confirmed`));
   assert.match(receipt.text, /Hi Ravi/);
   assert.match(receipt.text, /Total paid: ₹/);
+  // The time the seller chose is on the receipt and on the order.
+  assert.match(receipt.text, /Delivery on: \w{3}, \d+ \w{3}, 1:00 PM/);
+  assert.equal((await pool.query('SELECT delivery_time FROM orders WHERE id = $1', [id])).rows[0].delivery_time, '13:00:00');
   assert.match(receipt.text, new RegExp(`/orders/${id}`));
   assert.ok(receipt.text.includes('Holige <b>& more</b> × 2'), 'plain text keeps the name as typed');
   assert.ok(receipt.html.includes('Holige &lt;b&gt;&amp; more&lt;/b&gt; × 2'), 'HTML escapes it');
